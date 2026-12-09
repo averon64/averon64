@@ -67,9 +67,11 @@ export interface Project {
   status?: 'Concept' | 'Experiment' | 'In progress';
   /**
    * Card art: `name` picks the files in public/assets/projects/ (see Projects.tsx); `alt` says what
-   * the picture shows, for screen readers.
+   * the picture shows, for screen readers. On desktop the card is narrower than the 16:11 art and
+   * shows its middle three quarters; `position` (CSS object-position) moves that window, e.g.
+   * '0% 50%' to keep the left side.
    */
-  image?: { name: string; alt: string };
+  image?: { name: string; alt: string; position?: string };
   placeholder?: true;
 }
 
@@ -79,7 +81,7 @@ export const PROJECTS: SectionIntroContent & { items: readonly Project[] } = {
   accent: 'Exploring',
   body: "Concept designs for the areas I'm building skills in. These are mockups, not shipped products.",
   cta: 'View All Projects',
-  // Each category line fits the card on one line at 1225px and wider (about 130px of text); check before lengthening.
+  // Each category line fits the card on one line at 1250px and wider (up to about 137px of text); check before lengthening.
   items: [
     {
       title: 'AI Engineering',
@@ -87,7 +89,8 @@ export const PROJECTS: SectionIntroContent & { items: readonly Project[] } = {
       category: 'AI chatbot',
       image: {
         name: 'ai-engineering',
-        alt: 'Concept mockup of an AI assistant answering a question from a document library, with numbered citations and source files.',
+        position: '10% 50%',
+        alt: 'Concept mockup of an AI assistant: a chat prompt with quick actions, next to a glowing brain hologram.',
       },
     },
     {
@@ -96,16 +99,17 @@ export const PROJECTS: SectionIntroContent & { items: readonly Project[] } = {
       category: 'Dashboard',
       image: {
         name: 'full-stack',
-        alt: 'Concept mockup of an analytics dashboard with sidebar navigation, stat cards, a revenue chart and a table of recent orders.',
+        position: '0% 50%',
+        alt: 'Concept mockup of a developer dashboard with sidebar navigation, stat cards, an analytics chart and an activity map.',
       },
     },
     {
       title: 'Mobile Apps',
       status: 'Concept',
-      category: 'Fintech',
+      category: 'iOS/Android',
       image: {
         name: 'mobile-apps',
-        alt: 'Concept mockup of three phone screens from a budgeting app: spending by category, account balance and savings goals.',
+        alt: 'Concept mockup of three phone screens from one app: analytics, a home screen with quick access, and a profile.',
       },
     },
     {
@@ -114,7 +118,8 @@ export const PROJECTS: SectionIntroContent & { items: readonly Project[] } = {
       category: 'Workflows',
       image: {
         name: 'ai-automation',
-        alt: 'Concept mockup of a workflow builder in which an incoming email feeds AI steps that classify it, search docs and draft a reply.',
+        position: '90% 50%',
+        alt: 'Concept mockup of an automation workflow builder linking a trigger, an AI agent and actions, next to a 3D virtual city.',
       },
     },
   ],

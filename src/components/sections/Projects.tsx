@@ -6,8 +6,13 @@ import SectionIntro from '@/components/ui/SectionIntro';
 import { PROJECTS } from '@/content/site';
 import styles from './Projects.module.css';
 
-/** Card art: public/assets/projects/<name>-640.webp and <name>-1080.webp, both 16:11. */
-const art = (name: string, width: 640 | 1080) => `/assets/projects/${name}-${width}.webp`;
+/**
+ * Card art: public/assets/projects/<name>-640 and <name>-1080, each as AVIF and as WebP (for
+ * browsers without AVIF), all 16:11.
+ */
+const art = (name: string, width: 640 | 1080, format: 'avif' | 'webp') => `/assets/projects/${name}-${width}.${format}`;
+const artSet = (name: string, format: 'avif' | 'webp') =>
+  `${art(name, 640, format)} 640w, ${art(name, 1080, format)} 1080w`;
 
 /**
  * How wide a card draws its art, so the browser can pick the smaller file where it's enough: the
@@ -26,16 +31,15 @@ export default function Projects() {
           <li key={project.title} className={styles.card}>
             {project.image ? (
               <picture>
-                <source
-                  srcSet={`${art(project.image.name, 640)} 640w, ${art(project.image.name, 1080)} 1080w`}
-                  sizes={ART_SIZES}
-                />
+                <source type="image/avif" srcSet={artSet(project.image.name, 'avif')} sizes={ART_SIZES} />
+                <source type="image/webp" srcSet={artSet(project.image.name, 'webp')} sizes={ART_SIZES} />
                 <Image
-                  src={art(project.image.name, 1080)}
+                  src={art(project.image.name, 1080, 'webp')}
                   width={1080}
                   height={743}
                   alt={project.image.alt}
                   className={styles.image}
+                  style={project.image.position ? { objectPosition: project.image.position } : undefined}
                   unoptimized
                 />
               </picture>
