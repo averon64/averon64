@@ -2,16 +2,8 @@
  * Everything the page says, in one place.
  *
  * Most of it is placeholder copy taken from the design mockup (with its typos fixed). Entries marked
- * `placeholder: true` are stand-ins to replace with real projects, roles and testimonials before
- * the site goes live.
+ * `placeholder: true` are stand-ins to replace with real ones before the site goes live.
  */
-import type { StaticImageData } from 'next/image';
-// Placeholder card art: crops of NASA images (Blue Marble 2007; Webb's Cosmic Cliffs and Southern
-// Ring Nebula, NASA, ESA, CSA, STScI; WISE's Eagle Nebula, NASA/JPL-Caltech). Replace with screenshots.
-import project1 from '@/assets/space/project-1.webp';
-import project2 from '@/assets/space/project-2.webp';
-import project3 from '@/assets/space/project-3.webp';
-import project4 from '@/assets/space/project-4.webp';
 import type { SocialId, TechId } from '@/components/ui/icons';
 
 /**
@@ -68,22 +60,68 @@ export const ABOUT: SectionIntroContent = {
 export interface Project {
   title: string;
   category: string;
-  /** Card image; real screenshots replace the placeholder art. */
-  image?: StaticImageData;
+  /**
+   * How far along the work is, shown before the category. Cards that show a mockup must say so, so
+   * nobody takes it for a shipped product; leave it out for released work.
+   */
+  status?: 'Concept' | 'Experiment' | 'In progress';
+  /**
+   * Card art: `name` picks the files in public/assets/projects/ (see Projects.tsx); `alt` says what
+   * the picture shows, for screen readers. On desktop the card is narrower than the 16:11 art and
+   * shows its middle three quarters; `position` (CSS object-position) moves that window, e.g.
+   * '0% 50%' to keep the left side.
+   */
+  image?: { name: string; alt: string; position?: string };
   placeholder?: true;
 }
 
 export const PROJECTS: SectionIntroContent & { items: readonly Project[] } = {
   eyebrow: 'My Projects',
-  lead: 'Featured',
-  accent: 'Projects',
-  body: 'A selection of projects that showcase my passion for innovation and design.',
+  lead: 'Currently',
+  accent: 'Exploring',
+  body: "Concept designs for the areas I'm building skills in. These are mockups, not shipped products.",
   cta: 'View All Projects',
+  // Each category line fits the card on one line at 1250px and wider (up to about 137px of text); check before lengthening.
   items: [
-    { title: 'AI Space Explorer', category: 'Web Application', image: project1, placeholder: true },
-    { title: 'Digital Dashboard', category: 'Web Application', image: project2, placeholder: true },
-    { title: 'Mobile App', category: 'Cross-Platform', image: project3, placeholder: true },
-    { title: 'Metaverse Hub', category: 'Web Experience', image: project4, placeholder: true },
+    {
+      title: 'AI Engineering',
+      status: 'Concept',
+      category: 'AI chatbot',
+      image: {
+        name: 'ai-engineering',
+        position: '10% 50%',
+        alt: 'Concept mockup of an AI assistant: a chat prompt with quick actions, next to a glowing brain hologram.',
+      },
+    },
+    {
+      title: 'Full-Stack Web',
+      status: 'Concept',
+      category: 'Dashboard',
+      image: {
+        name: 'full-stack',
+        position: '0% 50%',
+        alt: 'Concept mockup of a developer dashboard with sidebar navigation, stat cards, an analytics chart and an activity map.',
+      },
+    },
+    {
+      title: 'Mobile Apps',
+      status: 'Concept',
+      category: 'iOS/Android',
+      image: {
+        name: 'mobile-apps',
+        alt: 'Concept mockup of three phone screens from one app: analytics, a home screen with quick access, and a profile.',
+      },
+    },
+    {
+      title: 'AI Automation',
+      status: 'Concept',
+      category: 'Workflows',
+      image: {
+        name: 'ai-automation',
+        position: '90% 50%',
+        alt: 'Concept mockup of an automation workflow builder linking a trigger, an AI agent and actions, next to a 3D virtual city.',
+      },
+    },
   ],
 };
 
@@ -143,40 +181,6 @@ export const EXPERIENCE: SectionIntroContent & { items: readonly Role[] } = {
     { years: '2021 – 2022', title: 'Frontend Developer', summary: 'Building modern web apps with React and TypeScript.', icon: 'briefcase', placeholder: true },
     { years: '2022 – 2023', title: 'Full-Stack Developer', summary: 'Developing scalable solutions.', icon: 'code', placeholder: true },
     { years: '2023 – Present', title: 'AI Engineer', summary: 'Exploring the future of AI.', icon: 'rocket', placeholder: true },
-  ],
-};
-
-export interface Testimonial {
-  quote: string;
-  name: string;
-  role: string;
-  placeholder?: true;
-}
-
-export const TESTIMONIALS: SectionIntroContent & { items: readonly Testimonial[] } = {
-  eyebrow: 'What People Say',
-  accent: 'Testimonials',
-  body: 'Kind words from clients, colleagues, and collaborators.',
-  cta: 'Read More',
-  items: [
-    {
-      quote: 'Averon is an exceptional developer who turns complex ideas into beautiful, functional solutions. Their work truly stands out!',
-      name: 'Sarah Chen',
-      role: 'Product Manager',
-      placeholder: true,
-    },
-    {
-      quote: 'Placeholder: a second testimonial from a client or colleague goes here, in their own words.',
-      name: 'Client Name',
-      role: 'Role, Company',
-      placeholder: true,
-    },
-    {
-      quote: 'Placeholder: a third testimonial goes here. Two or three short sentences read best.',
-      name: 'Collaborator Name',
-      role: 'Role, Company',
-      placeholder: true,
-    },
   ],
 };
 

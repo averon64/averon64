@@ -11,7 +11,6 @@ import HorizonCanvas from '@/components/sections/HorizonCanvas';
 import Projects from '@/components/sections/Projects';
 import Skills from '@/components/sections/Skills';
 import SkyCanvas from '@/components/sections/SkyCanvas';
-import Testimonials from '@/components/sections/Testimonials';
 import StructuredData from '@/components/StructuredData';
 import styles from './page.module.css';
 
@@ -31,7 +30,6 @@ export default function Home() {
             <Projects />
             <Skills />
             <Experience />
-            <Testimonials />
           </div>
         </main>
         <Footer horizon={<HorizonCanvas />} />
