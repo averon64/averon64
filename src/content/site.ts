@@ -2,8 +2,7 @@
  * Everything the page says, in one place.
  *
  * Most of it is placeholder copy taken from the design mockup (with its typos fixed). Entries marked
- * `placeholder: true` are stand-ins to replace with real projects, roles and testimonials before
- * the site goes live.
+ * `placeholder: true` are stand-ins to replace with real ones before the site goes live.
  */
 import type { SocialId, TechId } from '@/components/ui/icons';
 
@@ -177,40 +176,6 @@ export const EXPERIENCE: SectionIntroContent & { items: readonly Role[] } = {
     { years: '2021 – 2022', title: 'Frontend Developer', summary: 'Building modern web apps with React and TypeScript.', icon: 'briefcase', placeholder: true },
     { years: '2022 – 2023', title: 'Full-Stack Developer', summary: 'Developing scalable solutions.', icon: 'code', placeholder: true },
     { years: '2023 – Present', title: 'AI Engineer', summary: 'Exploring the future of AI.', icon: 'rocket', placeholder: true },
-  ],
-};
-
-export interface Testimonial {
-  quote: string;
-  name: string;
-  role: string;
-  placeholder?: true;
-}
-
-export const TESTIMONIALS: SectionIntroContent & { items: readonly Testimonial[] } = {
-  eyebrow: 'What People Say',
-  accent: 'Testimonials',
-  body: 'Kind words from clients, colleagues, and collaborators.',
-  cta: 'Read More',
-  items: [
-    {
-      quote: 'Averon is an exceptional developer who turns complex ideas into beautiful, functional solutions. Their work truly stands out!',
-      name: 'Sarah Chen',
-      role: 'Product Manager',
-      placeholder: true,
-    },
-    {
-      quote: 'Placeholder: a second testimonial from a client or colleague goes here, in their own words.',
-      name: 'Client Name',
-      role: 'Role, Company',
-      placeholder: true,
-    },
-    {
-      quote: 'Placeholder: a third testimonial goes here. Two or three short sentences read best.',
-      name: 'Collaborator Name',
-      role: 'Role, Company',
-      placeholder: true,
-    },
   ],
 };
 

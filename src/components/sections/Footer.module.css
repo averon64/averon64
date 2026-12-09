@@ -144,15 +144,6 @@
   font-size: 13px;
 }
 
-.credit {
-  max-width: 1240px;
-  margin: 18px auto 0;
-  padding-inline: 16px;
-  color: #6e7196;
-  font-size: 13px;
-  text-align: center;
-}
-
 @media (max-width: 900px) {
   .title {
     font-size: 30px;

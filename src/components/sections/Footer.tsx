@@ -63,10 +63,6 @@ export default function Footer({ horizon }: { horizon?: ReactNode }) {
           © {process.env.BUILD_YEAR} Averon Dev. All rights reserved.
         </p>
       </div>
-      <p className={styles.credit}>
-        Imagery: Earth, NASA · Saturn, NASA/JPL/Space Science Institute · Webb nebulae, NASA, ESA, CSA, STScI · WISE,
-        NASA/JPL-Caltech
-      </p>
     </footer>
   );
 }
