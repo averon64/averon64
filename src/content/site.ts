@@ -5,13 +5,6 @@
  * `placeholder: true` are stand-ins to replace with real projects, roles and testimonials before
  * the site goes live.
  */
-import type { StaticImageData } from 'next/image';
-// Placeholder card art: crops of NASA images (Blue Marble 2007; Webb's Cosmic Cliffs and Southern
-// Ring Nebula, NASA, ESA, CSA, STScI; WISE's Eagle Nebula, NASA/JPL-Caltech). Replace with screenshots.
-import project1 from '@/assets/space/project-1.webp';
-import project2 from '@/assets/space/project-2.webp';
-import project3 from '@/assets/space/project-3.webp';
-import project4 from '@/assets/space/project-4.webp';
 import type { SocialId, TechId } from '@/components/ui/icons';
 
 /**
@@ -68,22 +61,63 @@ export const ABOUT: SectionIntroContent = {
 export interface Project {
   title: string;
   category: string;
-  /** Card image; real screenshots replace the placeholder art. */
-  image?: StaticImageData;
+  /**
+   * How far along the work is, shown before the category. Cards that show a mockup must say so, so
+   * nobody takes it for a shipped product; leave it out for released work.
+   */
+  status?: 'Concept' | 'Experiment' | 'In progress';
+  /**
+   * Card art: `name` picks the files in public/assets/projects/ (see Projects.tsx); `alt` says what
+   * the picture shows, for screen readers.
+   */
+  image?: { name: string; alt: string };
   placeholder?: true;
 }
 
 export const PROJECTS: SectionIntroContent & { items: readonly Project[] } = {
   eyebrow: 'My Projects',
-  lead: 'Featured',
-  accent: 'Projects',
-  body: 'A selection of projects that showcase my passion for innovation and design.',
+  lead: 'Currently',
+  accent: 'Exploring',
+  body: "Concept designs for the areas I'm building skills in. These are mockups, not shipped products.",
   cta: 'View All Projects',
+  // Each category line fits the card on one line at 1225px and wider (about 130px of text); check before lengthening.
   items: [
-    { title: 'AI Space Explorer', category: 'Web Application', image: project1, placeholder: true },
-    { title: 'Digital Dashboard', category: 'Web Application', image: project2, placeholder: true },
-    { title: 'Mobile App', category: 'Cross-Platform', image: project3, placeholder: true },
-    { title: 'Metaverse Hub', category: 'Web Experience', image: project4, placeholder: true },
+    {
+      title: 'AI Engineering',
+      status: 'Concept',
+      category: 'AI chatbot',
+      image: {
+        name: 'ai-engineering',
+        alt: 'Concept mockup of an AI assistant answering a question from a document library, with numbered citations and source files.',
+      },
+    },
+    {
+      title: 'Full-Stack Web',
+      status: 'Concept',
+      category: 'Dashboard',
+      image: {
+        name: 'full-stack',
+        alt: 'Concept mockup of an analytics dashboard with sidebar navigation, stat cards, a revenue chart and a table of recent orders.',
+      },
+    },
+    {
+      title: 'Mobile Apps',
+      status: 'Concept',
+      category: 'Fintech',
+      image: {
+        name: 'mobile-apps',
+        alt: 'Concept mockup of three phone screens from a budgeting app: spending by category, account balance and savings goals.',
+      },
+    },
+    {
+      title: 'AI Automation',
+      status: 'Concept',
+      category: 'Workflows',
+      image: {
+        name: 'ai-automation',
+        alt: 'Concept mockup of a workflow builder in which an incoming email feeds AI steps that classify it, search docs and draft a reply.',
+      },
+    },
   ],
 };
 

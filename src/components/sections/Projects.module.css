@@ -108,6 +108,12 @@
   font-size: 13px;
 }
 
+/* "Concept", "Experiment"…: says up front that a card shows a mockup, not shipped work */
+.status {
+  color: var(--cyan);
+  font-weight: 500;
+}
+
 .go {
   position: absolute;
   right: 12px;
