@@ -1,0 +1,184 @@
+/**
+ * What Averon AI knows: short, verified entries about Averon and this site. The assistant's
+ * retrieval (./retrieval.ts) picks the entries that match a question and hands them to the model,
+ * which is told to answer from them alone.
+ *
+ * Only facts with a source go here. Most entries are built from the site's own content
+ * (src/content/site.ts), so they stay in step with the page: edit a role or a project there and
+ * the assistant says the same. The rest repeat what Averon wrote in the GitHub profile README
+ * (.github/readme/profile.config.mjs) or describe how this site is built. The `unknowns` entry
+ * tells the model what the site doesn't say, so it doesn't fill the gaps in.
+ */
+import { CONTACT, EXPERIENCE, PROJECTS, SITE, SKILLS, SOCIAL } from '@/content/site';
+
+export interface KnowledgeEntry {
+  id: string;
+  /** A short heading, shown to the model with the entry. */
+  title: string;
+  /** Words a visitor might use for this topic that the text itself doesn't contain. */
+  keywords: readonly string[];
+  text: string;
+  /**
+   * An instruction given to the model next to the question whenever this entry is retrieved.
+   * Small models follow a rule placed there far more reliably than one in the system prompt.
+   */
+  guidance?: string;
+  /** Where the facts come from, for whoever maintains this file. */
+  source: string;
+}
+
+const github = SOCIAL.find((s) => s.id === 'github');
+const githubUrl = github?.href ?? '';
+const githubName = githubUrl.replace(/^https?:\/\//, '');
+const list = (items: readonly string[]) => items.join(', ');
+
+/** The few facts the model always gets, whatever the question. */
+export const PROFILE = [
+  `Name: ${SITE.name} (the brand is "Averon Dev").`,
+  `Roles: ${list(SITE.roles)}.`,
+  `In Averon's words: "${SITE.description}"`,
+  `Contact: email ${CONTACT.email}${githubUrl ? `; GitHub ${githubName}` : ''}.`,
+].join('\n');
+
+// Each card in the site's own honest words: its alt text says what the picture is ("Concept
+// mockup of …"); cards without art fall back to their status and category.
+// The experience timeline, oldest first, and how many years it spans up to now.
+const startYear = (years: string) => Number(/\d{4}/.exec(years)?.[0]);
+const roles = [...EXPERIENCE.items].sort((a, b) => startYear(a.years) - startYear(b.years));
+const firstYear = roles.length ? startYear(roles[0].years) : NaN;
+const yearsSince = Number.isFinite(firstYear) ? new Date().getFullYear() - firstYear : null;
+// The level the timeline amounts to, stated outright so answers about seniority are consistent
+// (the site is a test portfolio simulating a senior developer; edit the roles in site.ts and this follows).
+const level = yearsSince === null ? null : yearsSince >= 5 ? 'senior-level' : yearsSince >= 3 ? 'mid-level' : 'early-career';
+const roleLines = roles.map((r) => `${r.years.replace(/\s*–\s*/, ' to ')}: ${r.title} (${r.summary.replace(/\.$/, '')})`).join('; ');
+
+const projectLines = PROJECTS.items
+  .map((p) => `${p.title}: ${p.image ? p.image.alt.replace(/\.$/, '') : `${p.status ?? 'project'} (${p.category})`}.`)
+  .join(' ');
+
+export const KNOWLEDGE: readonly KnowledgeEntry[] = [
+  {
+    id: 'intro',
+    title: 'Who Averon is',
+    keywords: ['averon', 'who', 'introduce', 'introduction', 'yourself', 'about', 'bio', 'summary', 'overview', 'developer', 'engineer'],
+    text: `${SITE.name} is an ${list(SITE.roles)}, presenting their work as Averon Dev. The site's tagline is "Building Intelligent Solutions for a Smarter Tomorrow." ${SITE.description}`,
+    source: 'src/content/site.ts (SITE), hero copy',
+  },
+  {
+    id: 'about',
+    title: 'About Averon',
+    keywords: ['about', 'passion', 'focus', 'mission', 'values', 'approach', 'interests', 'background'],
+    text: "In the About section Averon writes: \"I'm a passionate AI engineer and full-stack developer, focused on creating innovative solutions that bridge technology and human potential, with expertise in modern web technologies, AI integration, and immersive digital experiences.\"",
+    source: 'src/content/site.ts (ABOUT)',
+  },
+  {
+    id: 'ai',
+    title: 'AI engineering',
+    keywords: ['ai', 'artificial', 'intelligence', 'llm', 'llms', 'chatbot', 'agent', 'agents', 'assistant', 'rag', 'retrieval', 'openai', 'claude', 'gpt', 'langchain', 'vector', 'prompt', 'generative'],
+    text: 'Averon builds AI and LLM apps: assistants and agents on the OpenAI and Claude APIs, with retrieval over your own data through LangChain and vector search (RAG). AI tools Averon lists: Python, Claude, LangChain, Hugging Face.',
+    source: 'GitHub profile README (BUILD.ai, SKILLS.ai); site.ts SKILLS',
+  },
+  {
+    id: 'ml',
+    title: 'Machine learning and data',
+    keywords: ['machine', 'learning', 'ml', 'deep', 'neural', 'training', 'train', 'fine-tuning', 'finetune', 'model', 'models', 'data', 'science', 'pytorch', 'tensorflow', 'pandas', 'numpy', 'scikit-learn', 'sklearn', 'jupyter'],
+    text: 'Averon works on machine learning: training and fine-tuning models in PyTorch and TensorFlow, and exploring data with pandas, NumPy and scikit-learn in Jupyter.',
+    source: 'GitHub profile README (BUILD.ml, SKILLS.ai)',
+  },
+  {
+    id: 'web',
+    title: 'Full-stack web development',
+    keywords: ['web', 'website', 'websites', 'frontend', 'front-end', 'backend', 'back-end', 'full-stack', 'fullstack', 'react', 'nextjs', 'next', 'typescript', 'javascript', 'node', 'nodejs', 'tailwind', 'html', 'css', 'database', 'api', 'postgresql', 'mongodb', 'docker'],
+    text: 'Averon builds fast, accessible web products end to end: React and Next.js interfaces in TypeScript, Node.js behind them, and Tailwind CSS for the look. Other web and backend tools on the site: JavaScript, HTML, CSS, PostgreSQL, MongoDB and Docker.',
+    source: 'GitHub profile README (BUILD.web, SKILLS.web); site.ts SKILLS',
+  },
+  {
+    id: 'mobile',
+    title: 'Mobile app development',
+    keywords: ['mobile', 'app', 'apps', 'ios', 'android', 'iphone', 'phone', 'flutter', 'dart', 'react-native', 'native', 'swift', 'kotlin', 'cross-platform'],
+    text: 'Averon builds mobile apps: cross-platform apps in Flutter (Dart) and React Native, and native iOS and Android apps in Swift and Kotlin.',
+    source: 'GitHub profile README (BUILD.mobile, SKILLS.mobile)',
+  },
+  {
+    id: '3d',
+    title: '3D, WebGL and motion',
+    keywords: ['3d', 'three', 'threejs', 'webgl', 'webgpu', 'glsl', 'shader', 'shaders', 'gsap', 'animation', 'motion', 'graphics', 'immersive', 'creative'],
+    text: 'Averon makes real-time 3D for the web with Three.js, hand-written WebGL (GLSL) shaders and GSAP motion, like the scenes on this portfolio site.',
+    source: 'GitHub profile README (BUILD.3d, SKILLS.motion)',
+  },
+  {
+    id: 'cloud',
+    title: 'Cloud and tools',
+    keywords: ['cloud', 'deploy', 'deployment', 'hosting', 'devops', 'vercel', 'cloudflare', 'workers', 'edge', 'git', 'github', 'vscode', 'tools', 'workflow'],
+    text: 'Averon ships web apps to Vercel and to Cloudflare Workers at the edge, with Git and GitHub behind every release, and works in VS Code.',
+    source: 'GitHub profile README (BUILD.ship, SKILLS.cloud)',
+  },
+  {
+    id: 'skills',
+    title: 'Full list of skills and technologies',
+    keywords: ['skills', 'skill', 'stack', 'tech', 'technologies', 'technology', 'tools', 'languages', 'frameworks', 'toolkit', 'know', 'use', 'expertise'],
+    text: `Technologies on the site's Skills section: ${list([...SKILLS.items, ...SKILLS.more].map((s) => s.name))}. Also listed in Averon's GitHub profile: Claude, scikit-learn, pandas, NumPy, Jupyter, HTML, CSS, Flutter, Dart, Swift, Kotlin, WebGL, Vercel, Git, GitHub and VS Code.`,
+    source: 'site.ts SKILLS; GitHub profile README (SKILLS)',
+  },
+  {
+    id: 'experience',
+    title: 'Experience',
+    keywords: ['experience', 'experienced', 'history', 'career', 'role', 'roles', 'job', 'jobs', 'position', 'years', 'senior', 'seniority', 'background', 'timeline', 'journey', 'professional', 'level', 'long', 'resume', 'cv'],
+    text: `${yearsSince ? `Averon has ${yearsSince} years of experience as a developer (since ${firstYear}), which makes Averon a ${level} developer. ` : ''}The roles in the Experience section ("${EXPERIENCE.eyebrow}"), from first to latest: ${roleLines}.`,
+    source: 'src/content/site.ts (EXPERIENCE)',
+  },
+  {
+    id: 'exploring',
+    title: 'Current experiments and projects',
+    keywords: ['projects', 'project', 'portfolio', 'work', 'experiments', 'experiment', 'exploring', 'concept', 'concepts', 'built', 'building', 'showcase', 'examples', 'case', 'dashboard', 'automation', 'workflow', 'chatbot'],
+    text: `The Projects section, "${PROJECTS.lead} ${PROJECTS.accent}", shows concept designs for the areas Averon is building skills in: pictures of possible products, not shipped products. ${projectLines} Separately from those four mockups, this assistant, Averon AI, is a working experiment running on the site.`,
+    guidance: "These are concept mockups, not things Averon has built or shipped: say \"concept designs\" or \"mockups\", never that Averon built them.",
+    source: 'src/content/site.ts (PROJECTS)',
+  },
+  {
+    id: 'site',
+    title: 'How this portfolio site is built',
+    keywords: ['site', 'website', 'portfolio', 'built', 'made', 'stack', 'source', 'code', 'nextjs', 'react', 'hero', 'earth', 'cube', 'loading', 'cloudflare'],
+    text: "This portfolio is built with Next.js and React in TypeScript, styled with CSS Modules. The hero's Earth and holographic AI cube are hand-written WebGL shaders with no 3D library. The About section's glass-cube scene uses three.js with React Three Fiber. GSAP drives motion, and a custom loading screen tracks real download progress. The site is fully static and runs on Cloudflare Workers through OpenNext.",
+    source: 'this repository (package.json, src/lib/hero, src/components/about-scene, open-next.config.ts)',
+  },
+  {
+    id: 'assistant',
+    title: 'About Averon AI (this assistant)',
+    keywords: ['you', 'yourself', 'assistant', 'bot', 'chatbot', 'ai', 'model', 'llm', 'qwen', 'webllm', 'webgpu', 'local', 'browser', 'offline', 'how', 'work', 'character', 'robot', 'avatar', 'voice', 'privacy'],
+    text: "Averon AI is an experiment on this site: an open-source language model (Qwen2.5 Instruct from Alibaba's Qwen team, Apache-2.0 licence) running inside the visitor's own browser through WebLLM and WebGPU, with no cloud AI service and no API keys. Before each answer it searches a small local knowledge base about Averon (BM25 keyword retrieval). Its 3D character is drawn with three.js and React Three Fiber, and voice uses the browser's built-in speech features.",
+    guidance: 'If the question is about you, Averon AI, explain how you work, speaking as yourself.',
+    source: 'this assistant (src/lib/assistant)',
+  },
+  {
+    id: 'privacy',
+    title: 'Privacy of this assistant',
+    keywords: ['privacy', 'private', 'data', 'stored', 'store', 'save', 'saved', 'tracking', 'track', 'collect', 'secure', 'security', 'microphone', 'mic', 'audio', 'download', 'cache', 'delete'],
+    text: "Conversations with Averon AI stay in the browser tab's memory and are never sent to an AI provider; closing or clearing the chat removes them. The model's files are downloaded once from Hugging Face (and its GPU code from GitHub) and cached by the browser, and can be deleted from the assistant's settings. Voice input uses the browser's speech recognition, which in some browsers (Chrome, for example) sends audio to the browser maker's servers.",
+    source: 'this assistant (src/lib/assistant)',
+  },
+  {
+    id: 'github',
+    title: 'GitHub and code',
+    keywords: ['github', 'repo', 'repos', 'repository', 'repositories', 'code', 'source', 'open-source', 'commits', 'stars', 'followers', 'profile', 'analyze', 'analyse', 'link', 'url', 'website', 'browse', 'internet', 'online', 'live'],
+    text: `Averon AI runs offline in the browser, so it can't open GitHub, anyone's profile, links or any website. This site doesn't list Averon's repositories, so their names and how many there are aren't known here; Averon's GitHub profile shows them: ${githubUrl || 'linked in the footer'}.`,
+    guidance: `If asked to open, check or analyze any profile, link or website (someone else's included), start with "I can't open websites or GitHub profiles: I run offline in your browser." If asked about Averon's repositories, start with "This site doesn't list Averon's repositories." Never state a number of repositories, stars or followers. Write out the link ${githubUrl || 'from the footer'} in full.`,
+    source: 'src/content/site.ts (SOCIAL)',
+  },
+  {
+    id: 'contact',
+    title: 'Contact and collaboration',
+    keywords: ['contact', 'email', 'mail', 'reach', 'hire', 'hiring', 'collaborate', 'collaboration', 'work', 'together', 'freelance', 'project', 'inquiry', 'message', 'touch', 'talk', 'github', 'social', 'connect'],
+    text: `To get in touch, email Averon at ${CONTACT.email}${githubUrl ? ` or find Averon on GitHub at ${githubName}` : ''}. The site's Get In Touch section says: "${CONTACT.body}" Email is the way to ask about collaboration, projects or hiring.`,
+    guidance: "Averon's availability isn't published: don't say Averon is or isn't available, just point to email.",
+    source: 'src/content/site.ts (CONTACT, SOCIAL)',
+  },
+  {
+    id: 'unknowns',
+    title: 'Not published yet',
+    keywords: ['employer', 'employers', 'company', 'companies', 'clients', 'client', 'education', 'degree', 'university', 'school', 'studied', 'certification', 'certifications', 'rate', 'rates', 'price', 'pricing', 'cost', 'available', 'availability', 'hire', 'freelance', 'location', 'based', 'age', 'awards', 'achievements', 'salary', 'timezone'],
+    text: `The site doesn't name the companies or clients Averon has worked with. It doesn't mention education, certifications or awards, and Averon's rates, availability and location aren't published. The résumé download isn't available yet. Averon answers these by email at ${CONTACT.email}.`,
+    guidance: "If the question asks whether Averon worked or studied somewhere specific, or about clients, education, rates, availability or hiring: start the answer with \"The site doesn't say\", never with yes or no, and suggest emailing Averon.",
+    source: 'src/content/site.ts (EXPERIENCE names no companies; no education, rates or location anywhere)',
+  },
+];
