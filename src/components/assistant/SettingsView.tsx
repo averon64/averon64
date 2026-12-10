@@ -6,8 +6,11 @@ import { assistant, type AssistantState } from '@/lib/assistant/store';
 import { PowerIcon, TrashIcon } from './icons';
 import styles from './Panel.module.css';
 
-export default function SettingsView({ state }: { state: AssistantState }) {
+export default function SettingsView({ state, onModelChosen }: { state: AssistantState; onModelChosen: () => void }) {
   const { voice, engine, cache } = state;
+  // the model running or loading, else the one chosen on the start screen
+  const current = engine.status === 'ready' || engine.status === 'loading' ? engine.tier : state.tier;
+  const canRun = !!state.recommendation?.tier;
   const [busy, setBusy] = useState(false);
   const chosen = voice.voices.find((v) => v.id === voice.voiceId) ?? null;
   const run = (task: () => Promise<void>) => {
@@ -102,9 +105,20 @@ export default function SettingsView({ state }: { state: AssistantState }) {
                         ? `Downloaded: ${formatBytes(stored)} stored in this browser`
                         : c?.state === 'partial' && c.totalBytes
                           ? `Partly downloaded: ${formatBytes(stored)} of ${formatBytes(c.totalBytes)}`
-                          : 'Not downloaded'}
+                          : `Not downloaded (${formatBytes(MODELS[tier].downloadBytes)})`}
                   </small>
                 </span>
+                {canRun && tier !== current && (
+                  <button
+                    type="button"
+                    className={`${styles.secondary} ${styles.small}`}
+                    disabled={busy}
+                    onClick={() => run(() => assistant.chooseModel(tier).then(onModelChosen))}
+                    aria-label={`Switch to ${MODELS[tier].name}`}
+                  >
+                    Switch
+                  </button>
+                )}
                 {stored > 0 && (
                   <button type="button" className={`${styles.secondary} ${styles.small}`} disabled={busy} onClick={() => run(() => assistant.deleteModel(tier))} aria-label={`Delete ${MODELS[tier].name} from this browser`}>
                     <TrashIcon />

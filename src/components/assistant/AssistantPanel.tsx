@@ -143,7 +143,7 @@ export default function AssistantPanel({ open, onClose, onSlot, characterLive }:
       </div>
 
       <div className={styles.main}>
-        {view === 'settings' ? <SettingsView state={state} /> : ready ? <ChatView state={state} /> : <InitView state={state} />}
+        {view === 'settings' ? <SettingsView state={state} onModelChosen={() => setView('main')} /> : ready ? <ChatView state={state} /> : <InitView state={state} />}
       </div>
     </section>
   );

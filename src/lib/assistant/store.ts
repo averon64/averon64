@@ -348,6 +348,18 @@ class AssistantStore {
     await client?.unload();
   }
 
+  /**
+   * Settings' Switch: back to the start screen with another model chosen. The running model is
+   * unloaded (its files stay cached) and a download in progress is cancelled. The visitor starts
+   * the new one from the start screen, which says what it will download first.
+   */
+  async chooseModel(tier: ModelTier) {
+    if (this.state.engine.status === 'loading') this.cancelInit();
+    else if (this.state.engine.status === 'ready') await this.unload();
+    this.dismissError();
+    this.selectTier(tier);
+  }
+
   /** Goes back to the start screen after a failure. */
   dismissError() {
     if (this.state.engine.status === 'failed') this.set({ engine: { status: 'idle' } });
