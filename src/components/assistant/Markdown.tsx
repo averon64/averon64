@@ -7,12 +7,13 @@ import type { ReactNode } from 'react';
  * Half-finished text (mid-stream) renders sensibly: an unclosed code block is shown as code.
  */
 
-type Block = { type: 'p' | 'h' | 'code'; text: string } | { type: 'ul' | 'ol'; items: string[] };
+type List = { type: 'ul' | 'ol'; items: string[]; /** An ordered list's first number. */ start: number };
+type Block = { type: 'p' | 'h' | 'code'; text: string } | List;
 
 function blocks(source: string): Block[] {
   const out: Block[] = [];
   let para: string[] = [];
-  let list: { type: 'ul' | 'ol'; items: string[] } | null = null;
+  let list: List | null = null;
   let code: string[] | null = null;
   const endPara = () => {
     if (para.length) out.push({ type: 'p', text: para.join(' ') });
@@ -37,15 +38,15 @@ function blocks(source: string): Block[] {
       continue;
     }
     const bullet = /^\s*[-*+•]\s+(.*)$/.exec(line);
-    const number = /^\s*\d+[.)]\s+(.*)$/.exec(line);
+    const number = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
     if (bullet || number) {
       endPara();
       const type = bullet ? 'ul' : 'ol';
       if (!list || list.type !== type) {
         endList();
-        list = { type, items: [] };
+        list = { type, items: [], start: number ? Number(number[1]) : 1 };
       }
-      list.items.push((bullet ?? number)![1]);
+      list.items.push(bullet ? bullet[1] : number![2]);
       continue;
     }
     const heading = /^\s*#{1,6}\s+(.*)$/.exec(line);
@@ -55,9 +56,10 @@ function blocks(source: string): Block[] {
       out.push({ type: 'h', text: heading[1] });
       continue;
     }
+    // a blank line ends a paragraph, but not a list: the model often leaves one between items,
+    // and the list goes on if the next line is another item (or indented under the last one)
     if (!line.trim()) {
       endPara();
-      endList();
       continue;
     }
     if (list && /^\s{2,}\S/.test(line)) {
@@ -142,13 +144,14 @@ export default function Markdown({ text }: { text: string }) {
             );
           case 'ul':
           case 'ol': {
-            const List = block.type;
-            return (
-              <List key={key}>
-                {block.items.map((item, j) => (
-                  <li key={`${key}-${j}`}>{inline(item, `${key}-${j}`)}</li>
-                ))}
-              </List>
+            const items = block.items.map((item, j) => <li key={`${key}-${j}`}>{inline(item, `${key}-${j}`)}</li>);
+            // a list that picks up after a paragraph keeps its numbering ("2." stays 2)
+            return block.type === 'ol' ? (
+              <ol key={key} start={block.start === 1 ? undefined : block.start}>
+                {items}
+              </ol>
+            ) : (
+              <ul key={key}>{items}</ul>
             );
           }
         }
