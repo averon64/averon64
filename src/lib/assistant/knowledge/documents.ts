@@ -37,8 +37,14 @@ export const PROFILE = [
   `Name: ${SITE.name} (the brand is "Averon Dev").`,
   `Roles: ${list(SITE.roles)}.`,
   `In Averon's words: "${SITE.description}"`,
-  `Contact: email ${CONTACT.email}${githubUrl ? `; GitHub ${githubName}` : ''}.`,
+  `Contact: email ${CONTACT.email}${githubUrl ? `; GitHub ${githubName}` : ''}. Averon lists no other contacts or accounts.`,
 ].join('\n');
+
+/**
+ * The contacts the site publishes, in one sentence. An answer the guard (../guard.ts) took a
+ * made-up sentence out of ends with it, unless what's left already gives the email.
+ */
+export const CONTACT_LINE = `Averon's published contacts are email (${CONTACT.email})${githubUrl ? ` and GitHub (${githubName})` : ''}.`;
 
 // Each card in the site's own honest words: its alt text says what the picture is ("Concept
 // mockup of …"); cards without art fall back to their status and category.
@@ -169,9 +175,19 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     id: 'contact',
     title: 'Contact and collaboration',
     keywords: ['contact', 'email', 'mail', 'reach', 'hire', 'hiring', 'collaborate', 'collaboration', 'work', 'together', 'freelance', 'project', 'inquiry', 'message', 'touch', 'talk', 'github', 'social', 'connect'],
-    text: `To get in touch, email Averon at ${CONTACT.email}${githubUrl ? ` or find Averon on GitHub at ${githubName}` : ''}. The site's Get In Touch section says: "${CONTACT.body}" Email is the way to ask about collaboration, projects or hiring.`,
-    guidance: "Averon's availability isn't published: don't say Averon is or isn't available, just point to email.",
+    text: `To get in touch, email Averon at ${CONTACT.email}${githubUrl ? ` or find Averon on GitHub at ${githubName}` : ''}; these are the only contacts the site lists. The site's Get In Touch section says: "${CONTACT.body}" Email is the way to ask about collaboration, projects or hiring.`,
+    guidance: "Give only the email and GitHub as ways to reach Averon. Averon's availability isn't published: don't say Averon is or isn't available, just point to email.",
     source: 'src/content/site.ts (CONTACT, SOCIAL)',
+  },
+  {
+    // Keywords only steer retrieval and are never shown to the model, so naming networks here is
+    // safe; the text and guidance don't, because small models copy names from their facts.
+    id: 'social',
+    title: 'Social media',
+    keywords: ['social', 'socials', 'media', 'linkedin', 'twitter', 'tweet', 'tweets', 'instagram', 'facebook', 'youtube', 'tiktok', 'discord', 'follow', 'account', 'accounts', 'handle'],
+    text: `${CONTACT_LINE} The site lists no social media accounts besides GitHub.`,
+    guidance: `If the question is about social media or any account other than GitHub, start with "Averon's published contacts are email and GitHub", give both, and name no other site or network.`,
+    source: 'src/content/site.ts (CONTACT, SOCIAL: GitHub is the only account listed)',
   },
   {
     id: 'unknowns',

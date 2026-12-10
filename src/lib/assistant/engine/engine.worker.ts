@@ -19,6 +19,13 @@ const scope = self as unknown as {
 };
 const post = (message: FromWorker) => scope.postMessage(message);
 
+// Everything this worker downloads is fetched without a Referer header. Hugging Face refuses any
+// request whose Referer is a *.workers.dev page, which is where this site is hosted: it answers with
+// an HTML 404 that has no CORS headers, so the browser reports a CORS error and the model never
+// loads. The Origin header CORS needs is still sent. (Seen in December 2026.)
+const nativeFetch = self.fetch.bind(self);
+self.fetch = (input, init) => nativeFetch(input, { ...init, referrerPolicy: 'no-referrer' });
+
 const MODEL_CACHE = 'webllm/model';
 const SHARD = /params_shard_\d+\.bin$/;
 
@@ -289,7 +296,7 @@ function classify(error: unknown): EngineError {
   if (/ContextWindowSizeExceeded/i.test(text)) return { code: 'context-overflow', message: 'The conversation is too long for the model.' };
   if (/AbortError|aborted/i.test(text)) return { code: 'cancelled', message: 'Loading was cancelled.' };
   if (/Failed to fetch|NetworkError|Load failed|Cannot fetch|Couldn't download|HTTP \d{3}|network/i.test(text)) {
-    return { code: 'network', message: "Some model files couldn't be downloaded. Check the connection and try again." };
+    return { code: 'network', message: "Some model files couldn't be downloaded." };
   }
   return { code: 'unknown', message: message || 'Something went wrong in the AI engine.' };
 }

@@ -92,10 +92,15 @@ export function resolveBuild(spec: ModelSpec, precision: Precision): ModelBuild 
   return { ...build, url: mirrored(build.url), lib: mirrored(build.lib) };
 }
 
+/** The mirror's host when model files come from one (a development setting), else null. */
+export function mirrorHost(): string | null {
+  return MIRROR ? new URL(MIRROR).host : null;
+}
+
 /** The hosts model files come from, for the privacy notice. */
 export function modelHosts(): string[] {
-  if (MIRROR) return [new URL(MIRROR).host];
-  return ['huggingface.co', 'raw.githubusercontent.com'];
+  const mirror = mirrorHost();
+  return mirror ? [mirror] : ['huggingface.co', 'raw.githubusercontent.com'];
 }
 
 /** The weights' base URL as WebLLM uses it: `<repo>/resolve/main/`. */

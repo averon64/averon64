@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { CONTACT } from '@/content/site';
 import type { LoadProgress } from '@/lib/assistant/engine/protocol';
-import { formatBytes, modelHosts, MODELS, type ModelTier } from '@/lib/assistant/models';
+import { formatBytes, mirrorHost, modelHosts, MODELS, type ModelTier } from '@/lib/assistant/models';
 import type { AssistantState, InitStep } from '@/lib/assistant/store';
 import { assistant } from '@/lib/assistant/store';
 import { AlertIcon, CheckIcon, LockIcon } from './icons';
@@ -152,9 +152,8 @@ function startLabel(state: AssistantState): string {
   if (cache?.state === 'complete') return 'Start Averon AI';
   if (cache?.state === 'partial') return 'Resume download and start';
   // name the source when it isn't the usual model hosts (a mirror, e.g. a local one in development)
-  const hosts = modelHosts();
-  const from = hosts.includes('huggingface.co') ? '' : ` from ${hosts[0]}`;
-  return `Download ${formatBytes(MODELS[state.tier].downloadBytes)}${from} and start`;
+  const mirror = mirrorHost();
+  return `Download ${formatBytes(MODELS[state.tier].downloadBytes)}${mirror ? ` from ${mirror}` : ''} and start`;
 }
 
 const ADVICE: Record<string, string> = {
@@ -228,6 +227,12 @@ export default function InitView({ state }: { state: AssistantState }) {
 
   if (engine.status === 'failed') {
     const tier = state.tier;
+    // with a mirror set (development only), name it: a failed download usually means it isn't running
+    const mirror = mirrorHost();
+    const advice =
+      engine.error.code === 'network' && mirror
+        ? `They come from the mirror at ${mirror} (NEXT_PUBLIC_AI_MODEL_MIRROR): check that it's running, then try again.`
+        : (ADVICE[engine.error.code] ?? 'Try again, or try the lite model.');
     return (
       <div className={styles.scroll}>
         <div className={styles.intro}>
@@ -237,7 +242,7 @@ export default function InitView({ state }: { state: AssistantState }) {
           <p className={`${styles.note} ${styles.warn}`} role="alert">
             <AlertIcon />
             <span>
-              <strong>{engine.error.message}</strong> {ADVICE[engine.error.code] ?? 'Try again, or try the lite model.'}
+              <strong>{engine.error.message}</strong> {advice}
             </span>
           </p>
           <div className={styles.actions}>

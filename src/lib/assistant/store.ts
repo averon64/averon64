@@ -3,16 +3,20 @@
  * character's mood, as one external store React reads with useSyncExternalStore.
  *
  * Flow of a question: retrieval picks facts from the knowledge base → prompt.ts builds the
- * messages → the engine worker streams the answer → each piece is shown, spoken sentence by
- * sentence (or mouthed silently when the voice is off) → the turn joins the history.
+ * messages → the engine worker streams the answer → guard.ts takes out anything off-limits → each
+ * piece is shown, spoken sentence by sentence (or mouthed silently when the voice is off) → the
+ * turn joins the history.
  *
  * Loaded with the panel, never before. The engine (WebLLM, 7 MB) loads only when the visitor
  * presses Initialize.
  */
+import { CONTACT } from '@/content/site';
 import { GENERATION, IDLE_UNLOAD_MS } from './config';
 import { inspectDevice, recommend, type DeviceReport, type Recommendation } from './device';
 import type { EngineClient } from './engine/client';
 import type { EngineError, GenerationStats, LoadedInfo, LoadProgress } from './engine/protocol';
+import { isOffLimits, withoutOffLimits } from './guard';
+import { CONTACT_LINE } from './knowledge/documents';
 import { buildIndex, retrieve, type IndexStats } from './knowledge/retrieval';
 import { cacheState, deleteAllModels, deleteBuild, MODELS, resolveBuild, type CacheState, type ModelTier, type Precision } from './models';
 import { buildMessages, buildSystemPrompt, questionWithFacts, type ModelTurn } from './prompt';
@@ -396,18 +400,24 @@ class AssistantStore {
     let shown = '';
     const { result, stop } = this.client.generate(messages, GENERATION, (delta) => {
       shown += delta;
-      this.updateMessage(replyId, { text: shown });
+      this.updateMessage(replyId, { text: withoutOffLimits(shown).text });
       if (speak && this.state.voice.speak && dock.get().open) for (const sentence of splitter.push(delta)) this.say(sentence);
       else lipSync.stream(delta);
     });
     this.stopGeneration = stop;
     try {
       const answer = await result;
-      if (speak && this.state.voice.speak) for (const sentence of splitter.flush()) this.say(sentence);
-      else lipSync.endStream();
+      const guarded = withoutOffLimits(answer.text);
+      // something made up was taken out: the answer still says how to reach Averon
+      const added = guarded.removed && !guarded.text.includes(CONTACT.email) ? CONTACT_LINE : '';
+      const text = [guarded.text, added].filter(Boolean).join('\n\n');
+      if (speak && this.state.voice.speak) {
+        for (const sentence of splitter.flush()) this.say(sentence);
+        if (added) this.say(added);
+      } else lipSync.endStream();
       // the history keeps the question as asked; facts go only with the newest question
-      this.turns.push({ user: question, assistant: answer.text });
-      this.updateMessage(replyId, { text: answer.text, status: answer.finishReason === 'abort' ? 'stopped' : 'done', stats: answer.stats });
+      this.turns.push({ user: question, assistant: text });
+      this.updateMessage(replyId, { text, status: answer.finishReason === 'abort' ? 'stopped' : 'done', stats: answer.stats });
     } catch (error) {
       const failure = (error as { error?: EngineError }).error;
       lipSync.stop();
@@ -464,6 +474,7 @@ class AssistantStore {
   }
 
   private say(markdown: string) {
+    if (isOffLimits(markdown)) return;
     const text = speakable(markdown);
     if (text) this.speaker?.say(text);
   }
