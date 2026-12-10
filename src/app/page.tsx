@@ -1,3 +1,4 @@
+import AssistantDock from '@/components/assistant/AssistantDock';
 import { ComingSoonProvider } from '@/components/hero/ComingSoon';
 import Header from '@/components/hero/Header';
 import HeroCopy from '@/components/hero/HeroCopy';
@@ -33,6 +34,8 @@ export default function Home() {
           </div>
         </main>
         <Footer horizon={<HorizonCanvas />} />
+        {/* Averon AI: a launcher in the corner; its 3D character and AI engine load only on demand */}
+        <AssistantDock />
       </ComingSoonProvider>
     </LoadingScreen>
   );
