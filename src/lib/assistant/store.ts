@@ -15,8 +15,8 @@ import { GENERATION, IDLE_UNLOAD_MS } from './config';
 import { inspectDevice, recommend, type DeviceReport, type Recommendation } from './device';
 import type { EngineClient } from './engine/client';
 import type { EngineError, GenerationStats, LoadedInfo, LoadProgress } from './engine/protocol';
-import { isOffLimits, withoutOffLimits } from './guard';
-import { CONTACT_LINE } from './knowledge/documents';
+import { breaksRules, correction, guard, rightMakers } from './guard';
+import { CONTACT_LINE, fallbackAnswer } from './knowledge/documents';
 import { buildIndex, retrieve, type IndexStats } from './knowledge/retrieval';
 import { cacheState, deleteAllModels, deleteBuild, MODELS, resolveBuild, type CacheState, type ModelTier, type Precision } from './models';
 import { buildMessages, buildSystemPrompt, questionWithFacts, type ModelTurn } from './prompt';
@@ -412,20 +412,23 @@ class AssistantStore {
     let shown = '';
     const { result, stop } = this.client.generate(messages, GENERATION, (delta) => {
       shown += delta;
-      this.updateMessage(replyId, { text: withoutOffLimits(shown).text });
+      this.updateMessage(replyId, { text: guard(shown).text });
       if (speak && this.state.voice.speak && dock.get().open) for (const sentence of splitter.push(delta)) this.say(sentence);
       else lipSync.stream(delta);
     });
     this.stopGeneration = stop;
     try {
       const answer = await result;
-      const guarded = withoutOffLimits(answer.text);
-      // something made up was taken out: the answer still says how to reach Averon
-      const added = guarded.removed && !guarded.text.includes(CONTACT.email) ? CONTACT_LINE : '';
-      const text = [guarded.text, added].filter(Boolean).join('\n\n');
+      const guarded = guard(answer.text);
+      // what a taken-out sentence got wrong, said right: who really makes a product it credited
+      // to Averon (first), and how to reach Averon after a made-up account (last)
+      const before = guarded.misattributed.map(correction);
+      const after = guarded.offLimits && !guarded.text.includes(CONTACT.email) ? [CONTACT_LINE] : [];
+      // nothing usable was left (the model only repeated its instructions): answer from the facts
+      const instead = answer.text.trim() && !guarded.text && !before.length && !after.length ? [fallbackAnswer(question)] : [];
+      const text = [...before, guarded.text, ...after, ...instead].filter(Boolean).join('\n\n');
       if (speak && this.state.voice.speak) {
-        for (const sentence of splitter.flush()) this.say(sentence);
-        if (added) this.say(added);
+        for (const sentence of [...splitter.flush(), ...before, ...after, ...instead]) this.say(sentence);
       } else lipSync.endStream();
       // the history keeps the question as asked; facts go only with the newest question
       this.turns.push({ user: question, assistant: text });
@@ -486,8 +489,8 @@ class AssistantStore {
   }
 
   private say(markdown: string) {
-    if (isOffLimits(markdown)) return;
-    const text = speakable(markdown);
+    if (breaksRules(markdown)) return;
+    const text = speakable(rightMakers(markdown));
     if (text) this.speaker?.say(text);
   }
 

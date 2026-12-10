@@ -7,9 +7,12 @@
  * (src/content/site.ts), so they stay in step with the page: edit a role or a project there and
  * the assistant says the same. The rest repeat what Averon wrote in the GitHub profile README
  * (.github/readme/profile.config.mjs) or describe how this site is built. The `unknowns` entry
- * tells the model what the site doesn't say, so it doesn't fill the gaps in.
+ * tells the model what the site doesn't say, so it doesn't fill the gaps in. One entry,
+ * `ai-products`, is general knowledge instead: who makes well-known AI products, so the model
+ * doesn't credit them to Averon.
  */
 import { CONTACT, EXPERIENCE, PROJECTS, SITE, SKILLS, SOCIAL } from '@/content/site';
+import { AI_PRODUCTS } from '../guard';
 
 export interface KnowledgeEntry {
   id: string;
@@ -45,6 +48,17 @@ export const PROFILE = [
  * made-up sentence out of ends with it, unless what's left already gives the email.
  */
 export const CONTACT_LINE = `Averon's published contacts are email (${CONTACT.email})${githubUrl ? ` and GitHub (${githubName})` : ''}.`;
+
+/**
+ * The answer when nothing usable is left of the model's (the guard took out every sentence, as when
+ * the 0.5B model only repeats its instructions): the facts on any well-known AI product the question
+ * names, or the assistant's usual "the site doesn't say".
+ */
+export function fallbackAnswer(question: string): string {
+  const products = AI_PRODUCTS.filter((p) => p.pattern.test(question));
+  if (products.length) return products.map((p) => `${p.name} is ${p.kind} made by ${p.maker}.`).join(' ');
+  return `The site doesn't say. You can ask Averon by email at ${CONTACT.email}.`;
+}
 
 // Each card in the site's own honest words: its alt text says what the picture is ("Concept
 // mockup of …"); cards without art fall back to their status and category.
@@ -83,6 +97,21 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     keywords: ['ai', 'artificial', 'intelligence', 'llm', 'llms', 'chatbot', 'agent', 'agents', 'assistant', 'rag', 'retrieval', 'openai', 'claude', 'gpt', 'langchain', 'vector', 'prompt', 'generative'],
     text: 'Averon builds AI and LLM apps: assistants and agents on the OpenAI and Claude APIs, with retrieval over your own data through LangChain and vector search (RAG). AI tools Averon lists: Python, Claude, LangChain, Hugging Face.',
     source: 'GitHub profile README (BUILD.ai, SKILLS.ai); site.ts SKILLS',
+  },
+  {
+    // General knowledge, not Averon's: without it, "what is ChatGPT?" found only Averon's own AI
+    // facts and the model said Averon made ChatGPT. The list lives in ../guard.ts, which also takes
+    // out any sentence that credits one of these to Averon.
+    // Its text names no "Averon" and no "AI", so only questions naming a product retrieve it (with
+    // them it came up for "Who is Averon?" too, and the model then said Averon builds nothing).
+    id: 'ai-products',
+    title: 'Well-known chatbots and language models, and who makes them',
+    keywords: ['chatgpt', 'gpt', 'openai', 'claude', 'anthropic', 'gemini', 'bard', 'google', 'deepseek', 'llama', 'meta', 'qwen', 'alibaba', 'mistral', 'copilot', 'microsoft', 'grok', 'xai'],
+    text: AI_PRODUCTS.map((p) => `${p.name} is ${p.kind} made by ${p.maker}.`).join(' '),
+    // Kept to one plain instruction: the 0.5B model copied longer guidance into its answers word for
+    // word. Never crediting Averon is a system-prompt rule, and ../guard.ts enforces it.
+    guidance: 'Say what the product is and which company makes it.',
+    source: 'general knowledge, December 2026 (AI_PRODUCTS in src/lib/assistant/guard.ts)',
   },
   {
     id: 'ml',

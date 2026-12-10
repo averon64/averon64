@@ -61,6 +61,8 @@ const ANAPHORA = /\b(it|its|that|this|those|these|them|they|their|there|more|els
 
 /** Spellings folded into one form before splitting into words. */
 const PHRASES: readonly [RegExp, string][] = [
+  [/\bchat\s+gpt\b/g, ' chatgpt '],
+  [/\bdeep\s+seek\b/g, ' deepseek '],
   [/\bnext\s*\.?\s*js\b/g, ' nextjs '],
   [/\bnode\s*\.?\s*js\b/g, ' nodejs '],
   [/\bthree\s*\.?\s*js\b/g, ' threejs '],
@@ -119,8 +121,8 @@ const SYNONYMS: Record<string, string> = {
   companies: 'employer',
   career: 'experience',
   llms: 'llm',
-  gpt: 'llm',
-  chatgpt: 'llm',
+  // gpt and chatgpt stay themselves: folded into "llm" they matched only Averon's own AI entries,
+  // and the model then said Averon made ChatGPT
   bot: 'chatbot',
   robot: 'character',
   avatar: 'character',
