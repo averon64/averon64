@@ -26,7 +26,7 @@ interface SectionIntroProps {
   /** id for the heading, so the section can point at it with aria-labelledby. */
   headingId: string;
   /** What the call to action will lead to, for the "not connected yet" message. */
-  ctaTarget: string;
+  ctaTarget?: string;
   /**
    * Opens the dialog the call to action leads to, once it exists; until then the button shows the
    * "not connected yet" message. Only from a client component, as it's a function.
@@ -37,7 +37,10 @@ interface SectionIntroProps {
   className?: string;
 }
 
-/** The intro beside each section: label, two-line heading with a gradient accent, text and a button. */
+/**
+ * The intro beside each section: label, two-line heading with a gradient accent, text and, if the
+ * content has one, a button.
+ */
 export default function SectionIntro({ content, headingId, ctaTarget, onCta, wide, className }: SectionIntroProps) {
   const { eyebrow, lead, accent, body, cta } = content;
   const classes = [styles.intro, wide && styles.wide, className].filter(Boolean).join(' ');
@@ -53,17 +56,18 @@ export default function SectionIntro({ content, headingId, ctaTarget, onCta, wid
         <span className={styles.accent}>{accent}</span>
       </h2>
       <p className={styles.body}>{body}</p>
-      {onCta ? (
-        <button type="button" className={ctaClass} onClick={onCta} aria-haspopup="dialog">
-          {cta}
-          <ArrowRightIcon />
-        </button>
-      ) : (
-        <SoonButton what={ctaTarget} className={ctaClass}>
-          {cta}
-          <ArrowRightIcon />
-        </SoonButton>
-      )}
+      {cta &&
+        (onCta ? (
+          <button type="button" className={ctaClass} onClick={onCta} aria-haspopup="dialog">
+            {cta}
+            <ArrowRightIcon />
+          </button>
+        ) : (
+          <SoonButton what={ctaTarget ?? cta} className={ctaClass}>
+            {cta}
+            <ArrowRightIcon />
+          </SoonButton>
+        ))}
     </div>
   );
 }

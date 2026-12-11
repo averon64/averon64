@@ -28,7 +28,8 @@ export interface SectionIntroContent {
   /** The highlighted words, drawn with the accent gradient. */
   accent: string;
   body: string;
-  cta: string;
+  /** The button under the text; leave it out for none (as Experience does while there's no résumé). */
+  cta?: string;
 }
 
 export const NAV = [
@@ -65,6 +66,14 @@ export interface LiveProject {
   name: string;
   /** What the product is, in its own site's terms: a few words, 40 characters or so. */
   summary: string;
+  /**
+   * What the product does and offers, in a sentence or two from its own site, written to follow
+   * `summary` without repeating it. Shown under the summary in the Projects carousel (up to three
+   * lines on desktop, so 230 characters or so), and Averon AI explains the product with the two.
+   * About the product only: Averon's part in it is always the same, contributing to its core
+   * development, and the site and the assistant say that themselves.
+   */
+  description: string;
   /** The live site, opened in a new tab. */
   url: string;
   /**
@@ -91,6 +100,8 @@ export interface ProjectArea {
    * '0% 50%' to keep the left side.
    */
   image: { name: string; alt: string; position?: string };
+  /** What the area's products are, in a few words, for Averon AI (not shown on the page). */
+  about: string;
   projects: readonly LiveProject[];
 }
 
@@ -109,10 +120,14 @@ export const PROJECTS: SectionIntroContent & { items: readonly ProjectArea[] } =
         position: '10% 50%',
         alt: 'Concept mockup of an AI assistant: a chat prompt with quick actions, next to a glowing brain hologram.',
       },
+      about: 'AI products',
       projects: [
-        { name: 'Zypact', summary: 'AI answer measurement for B2B SaaS', url: 'https://zypact.vercel.app', image: 'zypact' },
-        { name: 'BioReact', summary: 'AI-powered bioprocess optimization', url: 'https://www.bioreact.co', image: 'bioreact' },
-        { name: 'folk', summary: 'AI characters who text you first', url: 'https://getfolk.app', image: 'folk' },
+        { name: 'Zypact', summary: 'AI answer measurement for B2B SaaS', url: 'https://zypact.vercel.app', image: 'zypact',
+          description: 'It records how AI assistants answer chosen buyer questions, which competitors they mention and which sources they cite, and keeps the evidence so teams can compare retests.' },
+        { name: 'BioReact', summary: 'AI-powered bioprocess optimization', url: 'https://www.bioreact.co', image: 'bioreact',
+          description: 'It unifies fermentation and bioprocess data, pinpoints the variables that drive performance, and simulates growth, yield and viability before experiments are run.' },
+        { name: 'folk', summary: 'AI characters that text you first', url: 'https://getfolk.app', image: 'folk',
+          description: 'You give the characters a world, write the opening scene and play a part in the story, in the app or simply by text.' },
       ],
     },
     {
@@ -123,12 +138,18 @@ export const PROJECTS: SectionIntroContent & { items: readonly ProjectArea[] } =
         position: '0% 50%',
         alt: 'Concept mockup of a developer dashboard with sidebar navigation, stat cards, an analytics chart and an activity map.',
       },
+      about: 'web platforms and online stores',
       projects: [
-        { name: 'FanForge', summary: 'Creator-first merch marketplace', url: 'https://www.fanforgecf.com', image: 'fanforge' },
-        { name: 'Tranga Pods', summary: 'Micro-retail pods for venues', url: 'https://www.trangapods.com', image: 'tranga-pods' },
-        { name: 'The Good Batch', summary: 'Brooklyn cookie bakery', url: 'https://thegoodbatch.com', image: 'the-good-batch' },
-        { name: 'Boho Mood', summary: 'Boho fashion for women', url: 'https://boho-mood.com', image: 'boho-mood' },
-        { name: 'Porter & York', summary: 'Premium meat delivery', url: 'https://porterandyork.com', image: 'porter-york' },
+        { name: 'FanForge', summary: 'Creator-first merch marketplace', url: 'https://www.fanforgecf.com', image: 'fanforge',
+          description: 'Official and fan-made merch from independent sellers in one place: shoppers browse curated products by category, and sellers list on a lightweight platform with no fee.' },
+        { name: 'Tranga Pods', summary: 'Micro-retail pods for venues', url: 'https://www.trangapods.com', image: 'tranga-pods',
+          description: 'Self-sustaining Convenience and Fragrance Pods turn unused corners of a venue into retail hubs that earn revenue and keep guests inside for longer.' },
+        { name: 'The Good Batch', summary: 'Brooklyn cookie bakery', url: 'https://thegoodbatch.com', image: 'the-good-batch',
+          description: 'A Clinton Hill, Brooklyn bakery known for its cookies, with cakes, coffee and ice cream sandwiches made from local ingredients, plus online ordering, catering and wholesale.' },
+        { name: 'Boho Mood', summary: 'Boho fashion for women', url: 'https://boho-mood.com', image: 'boho-mood',
+          description: 'An online store of flowing maxi dresses, delicate lace, embroidery and crochet details, with dresses, shirts, jackets and beach kimonos in a relaxed bohemian style.' },
+        { name: 'Porter & York', summary: 'Premium meat delivery', url: 'https://porterandyork.com', image: 'porter-york',
+          description: 'Restaurant-quality beef, wagyu, pork, lamb, chicken and seafood, hand-cut to order, aged 28+ days and delivered fresh, never frozen, with subscriptions.' },
       ],
     },
     {
@@ -138,11 +159,16 @@ export const PROJECTS: SectionIntroContent & { items: readonly ProjectArea[] } =
         name: 'mobile-apps',
         alt: 'Concept mockup of three phone screens from one app: analytics, a home screen with quick access, and a profile.',
       },
+      about: 'ride-hailing, taxi and on-demand apps',
       projects: [
-        { name: 'VivoCabs', summary: 'Ride-hailing mobile apps', url: 'https://www.vivocabs.com', image: 'vivocabs' },
-        { name: 'SpotnRides', summary: 'AI-powered white-label taxi apps', url: 'https://www.spotnrides.com', image: 'spotnrides' },
-        { name: 'White Label Fox', summary: 'Marketplace and on-demand apps', url: 'https://whitelabelfox.com', image: 'whitelabelfox' },
-        { name: 'Onde', summary: 'Taxi booking software', url: 'https://onde.app', image: 'onde' },
+        { name: 'VivoCabs', summary: 'Ride-hailing mobile apps', url: 'https://www.vivocabs.com', image: 'vivocabs',
+          description: 'A white-label taxi app from FATbit Technologies for launching ride-hailing apps like Uber and Lyft: fully customizable, no coding needed, with fleet and booking management.' },
+        { name: 'SpotnRides', summary: 'AI-powered white-label taxi apps', url: 'https://www.spotnrides.com', image: 'spotnrides',
+          description: 'An Uber-style taxi app for airport, outstation, corporate and rental taxi firms, with automated dispatch, voice booking, multi-region support and source code the owner keeps.' },
+        { name: 'White Label Fox', summary: 'Marketplace and on-demand apps', url: 'https://whitelabelfox.com', image: 'whitelabelfox',
+          description: 'A clone and on-demand app development company that builds marketplace and commerce platforms, ready to deploy or fully custom, for startups and enterprises.' },
+        { name: 'Onde', summary: 'Taxi booking software', url: 'https://onde.app', image: 'onde',
+          description: 'A ride-hailing business platform, formerly TaxiStartup, with customer and driver apps, a dispatch system and a web app that taxi businesses brand and run as their own.' },
       ],
     },
     {
@@ -153,11 +179,16 @@ export const PROJECTS: SectionIntroContent & { items: readonly ProjectArea[] } =
         position: '90% 50%',
         alt: 'Concept mockup of an automation workflow builder linking a trigger, an AI agent and actions, next to a 3D virtual city.',
       },
+      about: 'AI that handles tasks: phone calls, messages and scorekeeping',
       projects: [
-        { name: 'xDial AI', summary: 'AI agent that skips the phone tree', url: 'https://xdial.ai', image: 'xdial' },
-        { name: 'Orchid', summary: 'Personal assistant in your messages', url: 'https://orchid.ai', image: 'orchid' },
-        { name: 'Ollie', summary: 'Personal AI assistant over text', url: 'https://ollie.ai', image: 'ollie' },
-        { name: 'BPS Pro-Score', summary: 'AI scoring for every pool table', url: 'https://bpspro.co', image: 'bps-pro-score' },
+        { name: 'xDial AI', summary: 'AI agent that skips the phone tree', url: 'https://xdial.ai', image: 'xdial',
+          description: 'It dials any company, listens, presses the right options and waits on hold, then connects you to a person, mapping each phone menu as it goes so the next call is quicker.' },
+        { name: 'Orchid', summary: 'Personal assistant in your messages', url: 'https://orchid.ai', image: 'orchid',
+          description: 'It helps people stay organised, find information and get things done by message, connecting their tools, automating workflows and handling the busywork.' },
+        { name: 'Ollie', summary: 'Personal AI assistant over text', url: 'https://ollie.ai', image: 'ollie',
+          description: 'A privacy-first assistant that brings calendars, emails and to-dos together, catches deadlines and schedule changes, and texts what matters, with no app or login needed.' },
+        { name: 'BPS Pro-Score', summary: 'AI scoring for every pool table', url: 'https://bpspro.co', image: 'bps-pro-score',
+          description: 'One camera over each table scores pool games automatically, with training and replays, and nothing on the table, balls or cues has to change: hang it, plug it, play it.' },
       ],
     },
   ],
@@ -177,7 +208,6 @@ export const SKILLS: SectionIntroContent & {
   lead: 'Technologies',
   accent: 'I Work With',
   body: 'A versatile toolkit to build powerful and scalable solutions.',
-  cta: 'View Skills',
   items: [
     { id: 'react', name: 'React' },
     { id: 'typescript', name: 'TypeScript' },
@@ -214,7 +244,6 @@ export const EXPERIENCE: SectionIntroContent & { items: readonly Role[] } = {
   eyebrow: 'My Journey',
   accent: 'Experience',
   body: 'A timeline of my professional journey and achievements.',
-  cta: 'View Full Resume',
   items: [
     { years: '2021 – 2022', title: 'Frontend Developer', summary: 'Building modern web apps with React and TypeScript.', icon: 'briefcase', placeholder: true },
     { years: '2022 – 2023', title: 'Full-Stack Developer', summary: 'Developing scalable solutions.', icon: 'code', placeholder: true },

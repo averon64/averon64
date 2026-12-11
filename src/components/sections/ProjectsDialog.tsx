@@ -16,6 +16,8 @@ import {
 } from 'react';
 import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, XIcon } from '@/components/ui/icons';
 import type { LiveProject } from '@/content/site';
+import { runScene } from '@/lib/scene/runner';
+import { createStarfield } from '@/lib/scene/starfield';
 import { shot, shotSet } from './projectShots';
 import styles from './ProjectsDialog.module.css';
 
@@ -81,8 +83,33 @@ interface ProjectsDialogProps {
  */
 export default function ProjectsDialog({ open, onClose, children }: ProjectsDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const stars = useRef<HTMLCanvasElement>(null);
   /** Whether the current click started on the backdrop, so a drag out of the panel doesn't close it. */
   const downOnBackdrop = useRef(false);
+
+  // The page sky's twinkling stars behind the dialog. The canvas lives here, not in the content
+  // (which is rebuilt on every opening), so there's one WebGL context however often it opens. The
+  // runner builds it on the first opening, runs it only while the dialog is open, the tab is shown
+  // and motion is welcome, and stills it otherwise; until it runs, or without WebGL, the content's
+  // still star tiles show instead.
+  useEffect(() => {
+    const canvas = stars.current;
+    const el = dialog.current;
+    if (!canvas || !el) return;
+    return runScene({
+      canvas,
+      mode: 'loop',
+      // the stars pan with the carousel, as the dialog's other layers do (data-progress: 0 to 1)
+      create: () =>
+        createStarfield(canvas, () => (Number(el.querySelector('[data-progress]')?.getAttribute('data-progress') ?? 0.5) - 0.5) * 18),
+      onReady: () => {
+        el.dataset.liveStars = '';
+      },
+      onFail: () => {
+        delete el.dataset.liveStars;
+      },
+    });
+  }, []);
 
   useEffect(() => {
     const el = dialog.current;
@@ -111,6 +138,7 @@ export default function ProjectsDialog({ open, onClose, children }: ProjectsDial
         if (downOnBackdrop.current && event.target === event.currentTarget) close();
       }}
     >
+      <canvas ref={stars} className={styles.starfield} aria-hidden="true" />
       {children}
     </dialog>
   );
@@ -176,6 +204,8 @@ export function Showcase({ title, items, sections, running, onClose }: ShowcaseP
   const turning = running && visible && count > 1 && !paused && !hovered && !focused && !held && !reduced;
   /** In the all-projects view, the area of the project in view. */
   const section = sections ? sections.findIndex((s) => active >= s.start && active < s.start + s.count) : -1;
+  /** How far through the projects the shown one is, 0 to 1. */
+  const progress = count > 1 ? active / (count - 1) : 0.5;
 
   // Places every card before the first paint, without transitions: the first project in the
   // middle, the next on the right, the last on the left.
@@ -322,7 +352,22 @@ export function Showcase({ title, items, sections, running, onClose }: ShowcaseP
   const timing = { '--slide-ms': `${SLIDE_MS}ms` } as CSSProperties;
 
   return (
-    <div className={sections ? `${styles.panel} ${styles.withAreas}` : styles.panel} onKeyDown={onKeyDown}>
+    <div
+      className={sections ? `${styles.panel} ${styles.withAreas}` : styles.panel}
+      onKeyDown={onKeyDown}
+      // how far through the projects the shown one is, 0 to 1: the scenery pans with it, by depth
+      // (the CSS layers read --progress, the dialog's starfield data-progress)
+      style={{ '--progress': progress } as CSSProperties}
+      data-progress={progress}
+    >
+      {/* the page's own space behind everything: its two star layers and a nebula, plus blue haze */}
+      <div className={styles.scene} aria-hidden="true">
+        <span className={styles.haze} />
+        <span className={styles.starsFaint} />
+        <span className={styles.starsBright} />
+        <span className={styles.nebula} />
+      </div>
+
       <header className={styles.head}>
         <div>
           <p className={styles.eyebrow}>{count} live projects</p>
@@ -413,12 +458,16 @@ export function Showcase({ title, items, sections, running, onClose }: ShowcaseP
                   </picture>
                   <span className={styles.sheen} aria-hidden="true" />
                 </div>
+                {/* the name and summary beside the link, the description the card's full width below */}
                 <div className={styles.caption}>
                   <div className={styles.text}>
                     {sections && <p className={styles.area}>{item.area}</p>}
                     <p className={styles.name}>{item.name}</p>
                     <p className={styles.summary}>{item.summary}</p>
                   </div>
+                  <p className={styles.description} title={item.description}>
+                    {item.description}
+                  </p>
                   <a className={styles.visit} href={item.url} target="_blank" rel="noopener noreferrer">
                     Visit site
                     <ArrowUpRightIcon />
@@ -426,6 +475,8 @@ export function Showcase({ title, items, sections, running, onClose }: ShowcaseP
                   </a>
                 </div>
                 <span className={styles.dim} aria-hidden="true" />
+                {/* its shadow on the floor, and the shown card's light caught there */}
+                <span className={styles.ground} aria-hidden="true" />
               </div>
             );
           })}

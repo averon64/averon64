@@ -1,10 +1,12 @@
 /* Saturn, half off the right edge beside the skill tiles, behind the content (z-index -1 joins the
-   page's isolated .below context, under all text) */
+   page's isolated .below context, under all text). It's centred on the closed grid (the section's
+   top padding plus half of --skills-rest, set by SkillsGrid), not on the whole section, so it stays
+   put when "More" opens the grid. */
 .planet {
   position: absolute;
   z-index: -1;
   right: -150px;
-  top: 50%;
+  top: calc(64px + var(--skills-rest, 242px) / 2);
   width: 400px;
   height: auto;
   max-width: none;
@@ -20,10 +22,11 @@
   }
 }
 
+/* stacked: beside the intro, a fixed distance from the section's top */
 @media (max-width: 900px) {
   .planet {
     width: 260px;
     right: -130px;
-    top: 24%;
+    top: 230px;
   }
 }

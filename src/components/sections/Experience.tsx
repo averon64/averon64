@@ -13,7 +13,8 @@ function RoleIcon({ icon }: { icon: Role['icon'] }) {
 export default function Experience() {
   return (
     <Section id="experience" labelledBy="experience-title">
-      <SectionIntro content={EXPERIENCE} headingId="experience-title" ctaTarget="The full resume" />
+      {/* no button for now: the résumé isn't published yet */}
+      <SectionIntro content={EXPERIENCE} headingId="experience-title" />
       <ol className={styles.timeline}>
         {EXPERIENCE.items.map((role) => (
           <li key={role.title} className={styles.item}>

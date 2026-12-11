@@ -63,7 +63,7 @@ function bakeEnvironment(gl: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
 }
 
 /**
- * Lights for the metal and stone (the laptop and asteroids; the holograms make their own light):
+ * Lights for the metal (the laptop; the holograms make their own light):
  * cyan from the upper left, magenta from the lower right, the cube's own blue glow, and an
  * environment map of soft neon panels, baked once, for reflections. (Built here rather than with
  * drei's Environment, which would also bundle HDR and EXR loaders this scene never uses.)

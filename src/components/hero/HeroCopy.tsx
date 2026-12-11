@@ -1,6 +1,5 @@
-import { buttonClass, ButtonLink } from '@/components/ui/Button';
-import { ArrowRightIcon, DownloadIcon } from '@/components/ui/icons';
-import { SoonButton } from './ComingSoon';
+import { ButtonLink } from '@/components/ui/Button';
+import { ArrowRightIcon } from '@/components/ui/icons';
 import styles from './hero.module.css';
 
 export default function HeroCopy() {
@@ -28,10 +27,7 @@ export default function HeroCopy() {
           Explore My Work
           <ArrowRightIcon />
         </ButtonLink>
-        <SoonButton what="The resume download" className={buttonClass()}>
-          <DownloadIcon />
-          Download Resume
-        </SoonButton>
+        {/* the résumé download comes back here once there's a résumé to publish */}
       </div>
     </div>
   );

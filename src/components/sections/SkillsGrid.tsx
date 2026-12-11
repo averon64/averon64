@@ -25,7 +25,29 @@ export default function SkillsGrid({ children, more, moreIcon, lessIcon }: Skill
   const [open, setOpen] = useState(false);
   const id = useId();
   const listRef = useRef<HTMLUListElement>(null);
+  const moreRef = useRef<HTMLLIElement>(null);
   const fromHeightRef = useRef<number | null>(null);
+
+  // How tall the grid is closed, as --skills-rest on the section: the intro and Saturn keep to it
+  // (Skills.module.css, Saturn.module.css), so opening the grid grows it downward without moving
+  // them. It's the bottom of the "More" tile's row, the same open or closed.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const more = moreRef.current;
+    const section = list?.closest('section');
+    if (!list || !more || !section) return;
+    const measure = () => {
+      const rest = more.getBoundingClientRect().bottom - list.getBoundingClientRect().top;
+      section.style.setProperty('--skills-rest', `${Math.round(rest)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    return () => {
+      observer.disconnect();
+      section.style.removeProperty('--skills-rest');
+    };
+  }, []);
 
   const toggle = () => {
     fromHeightRef.current = listRef.current?.getBoundingClientRect().height ?? null;
@@ -53,7 +75,7 @@ export default function SkillsGrid({ children, more, moreIcon, lessIcon }: Skill
   return (
     <ul ref={listRef} id={id} className={`${styles.grid} ${styles.main}`} data-open={open ? '' : undefined}>
       {children}
-      <li>
+      <li ref={moreRef}>
         <button type="button" className={`${styles.tile} ${styles.more}`} aria-expanded={open} aria-controls={id} onClick={toggle}>
           <span className={styles.dots}>{open ? lessIcon : moreIcon}</span>
           {open ? 'Show less' : 'More…'}

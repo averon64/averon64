@@ -71,8 +71,13 @@ const level = yearsSince === null ? null : yearsSince >= 5 ? 'senior-level' : ye
 const roleLines = roles.map((r) => `${r.years.replace(/\s*–\s*/, ' to ')}: ${r.title} (${r.summary.replace(/\.$/, '')})`).join('; ');
 
 // Each card's live products, as the site lists them: name and what it is.
+/** "a, b and c" */
+const and = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+// One sentence per area, labelled with what its products are, naming them only: listing every
+// product's summary as well, the model mixed them up ("The Good Batch, an AI-powered…") and left
+// some out. What each one is comes from its own entry (PROJECT_ENTRIES) when it's asked about.
 const projectLines = PROJECTS.items
-  .map((area) => `${area.title}: ${area.projects.map((p) => `${p.name} (${p.summary})`).join(', ')}.`)
+  .map((area) => `${area.title} (${area.about}): ${and(area.projects.map((p) => p.name))}.`)
   .join(' ');
 // The products' and areas' names, so a question naming one finds the entry.
 const projectWords = [
@@ -83,6 +88,29 @@ const projectWords = [
       .filter((word) => word.length > 2),
   ),
 ];
+
+/** A name as lower-case words: "BPS Pro-Score" → bps, pro-score. */
+const nameWords = (name: string) => name.toLowerCase().split(/[^a-z0-9-]+/).filter((word) => word.length > 1);
+/** A site's address without the scheme or www: "zypact.vercel.app". */
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+
+// One entry per live project, so a question about one ("what is Zypact?", "tell me about xDial AI")
+// gets that project's own facts: what it is (from its own site: site.ts `summary` and `description`), Averon's part in
+// it, its area and its address. They're found by the project's name and address only: questions
+// about the projects in general, or about an area, go to the `projects` overview, which lists them
+// all (so keep words like "project" and "work" out of these entries' keywords and title).
+const PROJECT_ENTRIES: KnowledgeEntry[] = PROJECTS.items.flatMap((area) =>
+  area.projects.map((project) => ({
+    id: `project-${nameWords(project.name).join('-')}`,
+    title: project.name,
+    keywords: [...nameWords(project.name), host(project.url)],
+    // "didn't build it from scratch" is Averon's own description, and gives "did Averon build X?"
+    // a straight answer (without it the model opened with "Yes, Averon contributed…")
+    text: `${project.name}: ${project.summary}. ${project.description} Averon didn't build it from scratch: Averon contributed to its core development, alongside the team that owns it. It's among the live products in the site's ${area.title} area, at ${host(project.url)}.`,
+    guidance: 'Start by saying what the product does, then that Averon contributed to its core development.',
+    source: `src/content/site.ts (PROJECTS: ${project.name}), described from the product's own site`,
+  })),
+);
 
 export const KNOWLEDGE: readonly KnowledgeEntry[] = [
   {
@@ -175,7 +203,9 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     title: 'Projects: live products Averon contributed to',
     keywords: ['projects', 'project', 'portfolio', 'work', 'worked', 'built', 'building', 'showcase', 'examples', 'case', 'live', 'products', 'product', 'apps', 'contributed', 'contribution', 'shipped', 'ecommerce', 'e-commerce', 'store', 'shop', 'ride-hailing', 'taxi', ...projectWords],
     text: `The Projects section, "${PROJECTS.lead} ${PROJECTS.accent}", shows ${PROJECTS.items.length} areas of Averon's work; each card opens the live products in that area, and the "${PROJECTS.cta}" button shows them all in one carousel. Averon worked on the core development of each product, alongside the team that owns it; Averon didn't build them from scratch and doesn't own them. ${projectLines} Separately, this assistant, Averon AI, is a working experiment on the site that Averon made.`,
-    guidance: 'Say Averon contributed to the core development of these products, which belong to their own teams.',
+    // without "list", the model answered "what projects has Averon worked on?" vaguely, naming none;
+    // naming the areas' count keeps it from stopping partway
+    guidance: `Name the ${PROJECTS.items.length} areas and the products in each, and say Averon contributed to their core development.`,
     source: 'src/content/site.ts (PROJECTS)',
   },
   {
@@ -234,4 +264,5 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     guidance: "If the question asks whether Averon worked or studied somewhere specific, or about clients, education, rates, availability or hiring: start the answer with \"The site doesn't say\", never with yes or no, and suggest emailing Averon.",
     source: 'src/content/site.ts (EXPERIENCE names no companies; no education, rates or location anywhere)',
   },
+  ...PROJECT_ENTRIES,
 ];

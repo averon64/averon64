@@ -4,8 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { SceneQuality } from '@/lib/about-scene/capability';
-import { CUBE, hover, LAPTOP, PLATFORM, type Vec3 } from '@/lib/about-scene/config';
-import { rockGeometry } from '@/lib/about-scene/geometry';
+import { CUBE, hover, LAPTOP, PLATFORM } from '@/lib/about-scene/config';
 import { lightMaterial } from '@/lib/about-scene/materials';
 import { BILLBOARD_VERTEX } from '@/lib/about-scene/shaders/common';
 import { HALO_FRAGMENT, RAYS_FRAGMENT, SPRITE_FRAGMENT, SPRITE_VERTEX } from '@/lib/about-scene/shaders/sprites';
@@ -62,16 +61,6 @@ function scatter(count: number, seed: number, box: readonly number[], size: read
   return g;
 }
 
-/** A few small asteroids in the corners of the frame, for depth. */
-const ROCKS: readonly { position: Vec3; scale: number; seed: number }[] = [
-  { position: [-3.75, -2.2, 1.4], scale: 0.2, seed: 1 },
-  { position: [-3.05, -2.75, 2.9], scale: 0.1, seed: 2 },
-  { position: [3.9, -1.95, 0.9], scale: 0.16, seed: 3 },
-  { position: [3.3, -2.65, 3.1], scale: 0.08, seed: 6 },
-  { position: [-3.9, 2.35, -1.4], scale: 0.09, seed: 5 },
-  { position: [4.05, 2.15, -0.8], scale: 0.07, seed: 4 },
-];
-
 function build(quality: SceneQuality) {
   const high = quality === 'high';
   return {
@@ -91,15 +80,12 @@ function build(quality: SceneQuality) {
     pool: halo(3.0, new THREE.Vector3(0.55, 0.8, 1.0), new THREE.Vector3(0.5, 0.2, 0.95), 3.0, false),
     dust: scatter(high ? 150 : 60, 11, [-4.8, 4.8, -3, 3, -2.2, 3], [0.03, 0.09]),
     dustMaterial: sprites({ DUST: '' }, { uRise: { value: 0.09 }, uHeight: { value: 6 } }, false),
-    rocks: ROCKS.map((r) => rockGeometry(r.seed)),
-    rock: new THREE.MeshStandardMaterial({ color: '#3b3566', roughness: 0.82, metalness: 0.2, flatShading: true }),
   };
 }
 
 /**
  * Everything around the main pieces: a soft blue-violet glow behind the cube with shafts of light
- * fanning out from it, a pool of light under the laptop, drifting dust, distant stars and a few
- * tumbling asteroids.
+ * fanning out from it, a pool of light under the laptop, drifting dust and distant stars.
  */
 export default function Ambience({ quality }: { quality: SceneQuality }) {
   const sceneRef = useSceneRef();
@@ -111,13 +97,10 @@ export default function Ambience({ quality }: { quality: SceneQuality }) {
   const poolRef = useRef<ShaderMesh>(null);
   const dustRef = useRef<ShaderPoints>(null);
   const starsRef = useRef<ShaderPoints>(null);
-  const rocksRef = useRef<(THREE.Mesh | null)[]>([]);
 
   useEffect(
     () => () => {
-      const { rocks, ...rest } = parts;
-      for (const g of rocks) g.dispose();
-      for (const p of Object.values(rest)) p.dispose();
+      for (const p of Object.values(parts)) p.dispose();
     },
     [parts],
   );
@@ -138,13 +121,6 @@ export default function Ambience({ quality }: { quality: SceneQuality }) {
     set(poolRef.current, intro.laptop * 0.3);
     set(dustRef.current, intro.glow * 0.9);
     set(starsRef.current, intro.glow * 0.7);
-    ROCKS.forEach((r, i) => {
-      const m = rocksRef.current[i];
-      if (!m) return;
-      m.rotation.set(t * 0.13 + r.seed, t * 0.09 + r.seed * 2, t * 0.05);
-      m.position.y = r.position[1] + Math.sin(t * 0.4 + r.seed * 3) * 0.08;
-      m.scale.setScalar(r.scale * Math.max(intro.glow, 0.0001));
-    });
   });
 
   return (
@@ -162,17 +138,6 @@ export default function Ambience({ quality }: { quality: SceneQuality }) {
       />
       <points ref={starsRef} geometry={parts.stars} material={parts.starMaterial} renderOrder={-3} frustumCulled={false} />
       <points ref={dustRef} geometry={parts.dust} material={parts.dustMaterial} renderOrder={6} frustumCulled={false} />
-      {ROCKS.map((r, i) => (
-        <mesh
-          key={i}
-          ref={(el) => {
-            rocksRef.current[i] = el;
-          }}
-          geometry={parts.rocks[i]}
-          material={parts.rock}
-          position={r.position}
-        />
-      ))}
     </group>
   );
 }

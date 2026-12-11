@@ -21,7 +21,7 @@ function tile({ id, name }: Skill, order?: number) {
 export default function Skills() {
   return (
     <Section id="skills" labelledBy="skills-title" backdrop={<Saturn />}>
-      <SectionIntro content={SKILLS} headingId="skills-title" ctaTarget="The skills page" />
+      <SectionIntro content={SKILLS} headingId="skills-title" className={styles.intro} />
       <SkillsGrid more={SKILLS.more.map((skill, i) => tile(skill, i))} moreIcon={<EllipsisIcon />} lessIcon={<ChevronUpIcon />}>
         {SKILLS.items.map((skill) => tile(skill))}
       </SkillsGrid>

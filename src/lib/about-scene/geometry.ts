@@ -126,26 +126,3 @@ export function roundedSlab(width: number, height: number, depth: number, radius
   g.translate(0, 0, -(depth - 2 * b) / 2);
   return g;
 }
-
-/**
- * A small asteroid: an icosphere pushed in and out by smooth noise (a function of position, so
- * the faces stay joined), squashed a little, with flat faces.
- */
-export function rockGeometry(seed: number): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(1, 2);
-  const p = g.getAttribute('position') as THREE.BufferAttribute;
-  const v = new THREE.Vector3();
-  const s = seed * 12.9898;
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i);
-    const n =
-      Math.sin(v.x * 2.1 + s) * 0.5 +
-      Math.sin(v.y * 2.7 + s * 1.3) * 0.35 +
-      Math.sin(v.z * 3.3 + s * 2.1) * 0.25 +
-      Math.sin((v.x + v.y + v.z) * 5.1 + s) * 0.12;
-    v.multiplyScalar(1 + n * 0.22);
-    p.setXYZ(i, v.x * 1.1, v.y * 0.78, v.z * 0.92);
-  }
-  g.computeVertexNormals();
-  return g;
-}

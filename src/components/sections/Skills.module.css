@@ -1,6 +1,10 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 139px));
+  /* rows keep their own height while the grid's height is animated (SkillsGrid): stretched to fill
+     the shrinking box on "Show less", the "More" row would slide down and back, and the closed
+     height measured from it (which the intro and Saturn keep to) with it */
+  align-content: start;
   gap: 22px 24px;
   margin: 0;
   padding: 0;
@@ -91,6 +95,17 @@
   from {
     opacity: 0;
     transform: translateY(16px) scale(0.96);
+  }
+}
+
+/* Beside the grid, the intro keeps to the closed grid's height (--skills-rest, set by SkillsGrid),
+   centred on it as before; so revealing more skills grows the grid downward without moving it.
+   (Stacked on narrow screens, the intro sits above the grid and nothing pushes it.) */
+@media (min-width: 901px) {
+  .intro {
+    align-self: start;
+    justify-content: center;
+    min-height: var(--skills-rest, 242px);
   }
 }
 
