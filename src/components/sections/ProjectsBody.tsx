@@ -18,8 +18,9 @@ const artSet = (name: string, format: 'avif' | 'webp') =>
 
 /**
  * How wide a card draws its art, so the browser can pick the smaller file where it's enough: the
- * card's width in one and two columns, and on desktop up to 292px, since the 16:11 art covers a
- * 224:205 card. Keep in step with the breakpoints in Projects.module.css and Section.module.css.
+ * card's width in one and two columns, and on desktop up to 292px, since the 16:11 art covers the
+ * card's 224:205 art box. Keep in step with the breakpoints in Projects.module.css and
+ * Section.module.css.
  */
 const ART_SIZES =
   '(max-width: 560px) calc(100vw - 32px), (max-width: 900px) calc(50vw - 25px), (max-width: 1100px) calc(50vw - 170px), 292px';
@@ -68,23 +69,34 @@ export default function ProjectsBody({ content }: { content: typeof PROJECTS }) 
         <ul className={styles.grid}>
           {areas.map((area, i) => (
             <li key={area.title} className={styles.card}>
-              <picture>
-                <source type="image/avif" srcSet={artSet(area.image.name, 'avif')} sizes={ART_SIZES} />
-                <source type="image/webp" srcSet={artSet(area.image.name, 'webp')} sizes={ART_SIZES} />
-                <Image
-                  src={art(area.image.name, 1080, 'webp')}
-                  width={1080}
-                  height={743}
-                  alt={area.image.alt}
-                  className={styles.image}
-                  style={area.image.position ? { objectPosition: area.image.position } : undefined}
-                  unoptimized
-                />
-              </picture>
-              <div className={styles.meta}>
-                <h3 className={styles.title}>{area.title}</h3>
-                <p className={styles.category}>{area.category}</p>
+              <div className={styles.art}>
+                <picture>
+                  <source type="image/avif" srcSet={artSet(area.image.name, 'avif')} sizes={ART_SIZES} />
+                  <source type="image/webp" srcSet={artSet(area.image.name, 'webp')} sizes={ART_SIZES} />
+                  <Image
+                    src={art(area.image.name, 1080, 'webp')}
+                    width={1080}
+                    height={743}
+                    alt={area.image.alt}
+                    className={styles.image}
+                    style={area.image.position ? { objectPosition: area.image.position } : undefined}
+                    unoptimized
+                  />
+                </picture>
+                <div className={styles.meta}>
+                  <h3 className={styles.title}>{area.title}</h3>
+                  <p className={styles.category}>{area.category}</p>
+                </div>
+                <span className={styles.go}>
+                  <ArrowRightIcon />
+                </span>
               </div>
+              {/* the products by name, so the page itself shows them, not only the carousel */}
+              <ul className={styles.products}>
+                {area.projects.map((project) => (
+                  <li key={project.name}>{project.name}</li>
+                ))}
+              </ul>
               {/* covers the whole card, so a click anywhere on it opens the projects */}
               <button
                 type="button"
@@ -92,11 +104,7 @@ export default function ProjectsBody({ content }: { content: typeof PROJECTS }) 
                 aria-haspopup="dialog"
                 aria-label={`${area.title}: see ${area.projects.length} live projects`}
                 onClick={() => show({ kind: 'area', index: i })}
-              >
-                <span className={styles.go}>
-                  <ArrowRightIcon />
-                </span>
-              </button>
+              />
             </li>
           ))}
         </ul>

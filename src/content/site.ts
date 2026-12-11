@@ -95,13 +95,19 @@ export interface ProjectArea {
   category: string;
   /**
    * Card art: `name` picks the files in public/assets/projects/ (see ProjectsBody.tsx); `alt` says what
-   * the picture shows, for screen readers. On desktop the card is narrower than the 16:11 art and
-   * shows its middle three quarters; `position` (CSS object-position) moves that window, e.g.
-   * '0% 50%' to keep the left side.
+   * the picture shows, for screen readers. AI tools and search engines read `alt` too, so it calls the
+   * art an illustration (it isn't a screenshot of any of the products) and never a concept or mockup,
+   * which they take as a label for the products themselves. On desktop the card is narrower than the
+   * 16:11 art and shows its middle three quarters; `position` (CSS object-position) moves that window,
+   * e.g. '0% 50%' to keep the left side.
    */
   image: { name: string; alt: string; position?: string };
   /** What the area's products are, in a few words, for Averon AI (not shown on the page). */
   about: string;
+  /**
+   * Named on the card, so visitors and crawlers see the real products without opening it, and shown
+   * in full in its carousel.
+   */
   projects: readonly LiveProject[];
 }
 
@@ -118,7 +124,7 @@ export const PROJECTS: SectionIntroContent & { items: readonly ProjectArea[] } =
       image: {
         name: 'ai-engineering',
         position: '10% 50%',
-        alt: 'Concept mockup of an AI assistant: a chat prompt with quick actions, next to a glowing brain hologram.',
+        alt: 'Illustration of an AI assistant: a chat prompt with quick actions, next to a glowing brain hologram.',
       },
       about: 'AI products',
       projects: [
@@ -136,7 +142,7 @@ export const PROJECTS: SectionIntroContent & { items: readonly ProjectArea[] } =
       image: {
         name: 'full-stack',
         position: '0% 50%',
-        alt: 'Concept mockup of a developer dashboard with sidebar navigation, stat cards, an analytics chart and an activity map.',
+        alt: 'Illustration of a developer dashboard with sidebar navigation, stat cards, an analytics chart and an activity map.',
       },
       about: 'web platforms and online stores',
       projects: [
@@ -157,7 +163,7 @@ export const PROJECTS: SectionIntroContent & { items: readonly ProjectArea[] } =
       category: 'iOS/Android',
       image: {
         name: 'mobile-apps',
-        alt: 'Concept mockup of three phone screens from one app: analytics, a home screen with quick access, and a profile.',
+        alt: 'Illustration of three phone screens from one app: analytics, a home screen with quick access, and a profile.',
       },
       about: 'ride-hailing, taxi and on-demand apps',
       projects: [
@@ -177,7 +183,7 @@ export const PROJECTS: SectionIntroContent & { items: readonly ProjectArea[] } =
       image: {
         name: 'ai-automation',
         position: '90% 50%',
-        alt: 'Concept mockup of an automation workflow builder linking a trigger, an AI agent and actions, next to a 3D virtual city.',
+        alt: 'Illustration of an automation workflow builder linking a trigger, an AI agent and actions, next to a 3D virtual city.',
       },
       about: 'AI that handles tasks: phone calls, messages and scorekeeping',
       projects: [

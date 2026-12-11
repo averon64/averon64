@@ -7,13 +7,16 @@
   list-style: none;
 }
 
+/* The art on top, the product names under it */
 .card {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 224 / 205;
+  display: flex;
+  flex-direction: column;
   border-radius: 14px;
   overflow: hidden;
-  background: #0b1240;
+  /* what the art fades into, under the names */
+  background: #03051a;
   transition:
     transform 0.25s,
     box-shadow 0.25s;
@@ -43,6 +46,14 @@
 
 .card:hover::after {
   background: linear-gradient(180deg, rgba(150, 200, 255, 0.85), rgba(160, 90, 250, 0.5));
+}
+
+/* The picture with the title over its foot; isolated, so the picture and its shade stay under the title */
+.art {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 224 / 205;
+  background: #0b1240;
 }
 
 .image {
@@ -79,20 +90,20 @@
     linear-gradient(160deg, #101c5c, #2c1680);
 }
 
-/* keeps the title legible over any image */
-.card::before {
+/* keeps the title legible over any image, and ends in the card's colour, so the art runs into the names */
+.art::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, transparent 38%, rgba(3, 5, 26, 0.55) 62%, rgba(3, 5, 26, 0.94));
+  background: linear-gradient(180deg, transparent 38%, rgba(3, 5, 26, 0.55) 62%, #03051a);
 }
 
 .meta {
   position: absolute;
   left: 16px;
   right: 60px;
-  bottom: 14px;
+  bottom: 10px;
 }
 
 .title {
@@ -106,6 +117,37 @@
   margin: 3px 0 0;
   color: var(--muted-2);
   font-size: 13px;
+}
+
+/* The area's live products by name. Lines break between names, never inside one. Cards in a row
+   share its height, so this fills the rest of the card, leaving room under a short list */
+.products {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  margin: 0;
+  padding: 0 16px 14px;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.products li {
+  white-space: nowrap;
+}
+
+/* a dot between names: drawn, not typed, so screen readers don't read it out */
+.products li:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 7px;
+  border-radius: 50%;
+  background: var(--muted-2);
+  vertical-align: middle;
 }
 
 /* The card's one control: it covers the whole card, so a click anywhere opens its projects */
@@ -123,11 +165,11 @@
   outline-offset: -3px;
 }
 
-/* the round arrow at the bottom right shows where it goes */
+/* the round arrow at the art's bottom right shows the card opens; decorative, so outside the button */
 .go {
   position: absolute;
   right: 12px;
-  bottom: 12px;
+  bottom: 10px;
   display: grid;
   place-items: center;
   width: 36px;
@@ -145,7 +187,7 @@
   height: 16px;
 }
 
-.open:hover .go {
+.card:hover .go {
   border-color: rgba(210, 195, 255, 0.85);
   background: #2a1585;
 }
@@ -156,7 +198,7 @@
     gap: 18px;
   }
 
-  .card {
+  .art {
     aspect-ratio: 16 / 11;
   }
 }
@@ -166,7 +208,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .card {
+  .art {
     aspect-ratio: 16 / 11;
   }
 }
