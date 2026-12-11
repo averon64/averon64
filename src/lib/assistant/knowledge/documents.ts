@@ -60,8 +60,6 @@ export function fallbackAnswer(question: string): string {
   return `The site doesn't say. You can ask Averon by email at ${CONTACT.email}.`;
 }
 
-// Each card in the site's own honest words: its alt text says what the picture is ("Concept
-// mockup of …"); cards without art fall back to their status and category.
 // The experience timeline, oldest first, and how many years it spans up to now.
 const startYear = (years: string) => Number(/\d{4}/.exec(years)?.[0]);
 const roles = [...EXPERIENCE.items].sort((a, b) => startYear(a.years) - startYear(b.years));
@@ -72,9 +70,19 @@ const yearsSince = Number.isFinite(firstYear) ? new Date().getFullYear() - first
 const level = yearsSince === null ? null : yearsSince >= 5 ? 'senior-level' : yearsSince >= 3 ? 'mid-level' : 'early-career';
 const roleLines = roles.map((r) => `${r.years.replace(/\s*–\s*/, ' to ')}: ${r.title} (${r.summary.replace(/\.$/, '')})`).join('; ');
 
+// Each card's live products, as the site lists them: name and what it is.
 const projectLines = PROJECTS.items
-  .map((p) => `${p.title}: ${p.image ? p.image.alt.replace(/\.$/, '') : `${p.status ?? 'project'} (${p.category})`}.`)
+  .map((area) => `${area.title}: ${area.projects.map((p) => `${p.name} (${p.summary})`).join(', ')}.`)
   .join(' ');
+// The products' and areas' names, so a question naming one finds the entry.
+const projectWords = [
+  ...new Set(
+    PROJECTS.items
+      .flatMap((area) => [area.title, ...area.projects.map((p) => p.name)])
+      .flatMap((name) => name.toLowerCase().split(/[^a-z0-9-]+/))
+      .filter((word) => word.length > 2),
+  ),
+];
 
 export const KNOWLEDGE: readonly KnowledgeEntry[] = [
   {
@@ -163,11 +171,11 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     source: 'src/content/site.ts (EXPERIENCE)',
   },
   {
-    id: 'exploring',
-    title: 'Current experiments and projects',
-    keywords: ['projects', 'project', 'portfolio', 'work', 'experiments', 'experiment', 'exploring', 'concept', 'concepts', 'built', 'building', 'showcase', 'examples', 'case', 'dashboard', 'automation', 'workflow', 'chatbot'],
-    text: `The Projects section, "${PROJECTS.lead} ${PROJECTS.accent}", shows concept designs for the areas Averon is building skills in: pictures of possible products, not shipped products. ${projectLines} Separately from those four mockups, this assistant, Averon AI, is a working experiment running on the site.`,
-    guidance: "These are concept mockups, not things Averon has built or shipped: say \"concept designs\" or \"mockups\", never that Averon built them.",
+    id: 'projects',
+    title: 'Projects: live products Averon contributed to',
+    keywords: ['projects', 'project', 'portfolio', 'work', 'worked', 'built', 'building', 'showcase', 'examples', 'case', 'live', 'products', 'product', 'apps', 'contributed', 'contribution', 'shipped', 'ecommerce', 'e-commerce', 'store', 'shop', 'ride-hailing', 'taxi', ...projectWords],
+    text: `The Projects section, "${PROJECTS.lead} ${PROJECTS.accent}", shows ${PROJECTS.items.length} areas of Averon's work; each card opens the live products in that area, and the "${PROJECTS.cta}" button shows them all in one carousel. Averon worked on the core development of each product, alongside the team that owns it; Averon didn't build them from scratch and doesn't own them. ${projectLines} Separately, this assistant, Averon AI, is a working experiment on the site that Averon made.`,
+    guidance: 'Say Averon contributed to the core development of these products, which belong to their own teams.',
     source: 'src/content/site.ts (PROJECTS)',
   },
   {
@@ -222,7 +230,7 @@ export const KNOWLEDGE: readonly KnowledgeEntry[] = [
     id: 'unknowns',
     title: 'Not published yet',
     keywords: ['employer', 'employers', 'company', 'companies', 'clients', 'client', 'education', 'degree', 'university', 'school', 'studied', 'certification', 'certifications', 'rate', 'rates', 'price', 'pricing', 'cost', 'available', 'availability', 'hire', 'freelance', 'location', 'based', 'age', 'awards', 'achievements', 'salary', 'timezone'],
-    text: `The site doesn't name the companies or clients Averon has worked with. It doesn't mention education, certifications or awards, and Averon's rates, availability and location aren't published. The résumé download isn't available yet. Averon answers these by email at ${CONTACT.email}.`,
+    text: `Apart from the live products in the Projects section, the site doesn't name the companies or clients Averon has worked with, and it doesn't say whether Averon worked on those products as an employee, a contractor or a freelancer. It doesn't mention education, certifications or awards, and Averon's rates, availability and location aren't published. The résumé download isn't available yet. Averon answers these by email at ${CONTACT.email}.`,
     guidance: "If the question asks whether Averon worked or studied somewhere specific, or about clients, education, rates, availability or hiring: start the answer with \"The site doesn't say\", never with yes or no, and suggest emailing Averon.",
     source: 'src/content/site.ts (EXPERIENCE names no companies; no education, rates or location anywhere)',
   },

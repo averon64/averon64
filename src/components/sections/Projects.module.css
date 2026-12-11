@@ -108,12 +108,22 @@
   font-size: 13px;
 }
 
-/* "Concept", "Experiment"…: says up front that a card shows a mockup, not shipped work */
-.status {
-  color: var(--cyan);
-  font-weight: 500;
+/* The card's one control: it covers the whole card, so a click anywhere opens its projects */
+.open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
 }
 
+.open:focus-visible {
+  outline-offset: -3px;
+}
+
+/* the round arrow at the bottom right shows where it goes */
 .go {
   position: absolute;
   right: 12px;
@@ -122,7 +132,6 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(170, 150, 255, 0.4);
   background: #170a52;
@@ -136,7 +145,7 @@
   height: 16px;
 }
 
-.go:hover {
+.open:hover .go {
   border-color: rgba(210, 195, 255, 0.85);
   background: #2a1585;
 }

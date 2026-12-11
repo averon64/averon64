@@ -150,7 +150,7 @@ const RELATED: Record<string, readonly string[]> = {
   site: ['portfolio'],
   portfolio: ['site', 'project'],
   build: ['project'],
-  project: ['concept', 'exploring'],
+  project: ['live', 'product', 'contributed'],
   privacy: ['data'],
   '3d': ['threejs', 'webgl'],
   animation: ['gsap', 'motion'],

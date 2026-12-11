@@ -1,0 +1,771 @@
+/* The modal: a glass panel over the dimmed, blurred page. It rises and fades in, and back out. */
+.dialog {
+  width: min(940px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text);
+  box-shadow: 0 40px 90px -30px rgba(90, 70, 255, 0.55);
+  opacity: 0;
+  translate: 0 14px;
+  scale: 0.98;
+  transition:
+    opacity 0.25s ease,
+    translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.98;
+  }
+}
+
+.dialog::backdrop {
+  background: rgba(2, 4, 20, 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+
+.dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* the page behind stays still while it's open; the kept gutter stops the layout shifting */
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.panel {
+  /* how much of the panel's width the shown project takes */
+  --slide: 0.64;
+  /* roughly everything in the dialog besides the screenshot (heading, note, caption, controls,
+     margins); short windows shrink the shown project so the whole dialog fits without scrolling */
+  --chrome: 330px;
+  position: relative;
+  padding: 24px 0 20px;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 0%, rgba(90, 85, 252, 0.22), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(152, 2, 246, 0.16), transparent 70%),
+    linear-gradient(180deg, #0c1446, #070b2c);
+}
+
+/* hairline edge, brighter at the top, like the cards */
+/* the all-projects view also has its row of area buttons */
+.withAreas {
+  --chrome: 424px;
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(110, 160, 255, 0.6), rgba(60, 90, 200, 0.2));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 26px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  width: fit-content;
+  margin: 4px 0 0;
+  background: var(--accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.note {
+  max-width: 560px;
+  margin: 6px 26px 0;
+  padding-bottom: 18px;
+  color: var(--muted-2);
+  font-size: 14px;
+}
+
+.withAreas .note {
+  margin-top: 12px;
+}
+
+/* all-projects view: a button per area, the one in view lit; jumps to its first project */
+.areas {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 0 26px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.areas::-webkit-scrollbar {
+  display: none;
+}
+
+.areaButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(150, 170, 255, 0.35);
+  background: rgba(23, 10, 82, 0.5);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.areaButton:hover {
+  border-color: rgba(210, 195, 255, 0.75);
+  color: var(--text);
+}
+
+.areaButton[aria-current="true"] {
+  border-color: transparent;
+  background: var(--btn);
+  color: var(--text);
+}
+
+.areaCount {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.close,
+.pause,
+.arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(170, 150, 255, 0.45);
+  background: rgba(23, 10, 82, 0.7);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.close:hover,
+.pause:hover,
+.arrow:hover {
+  border-color: rgba(210, 195, 255, 0.85);
+  background: #2a1585;
+}
+
+.close {
+  width: 38px;
+  height: 38px;
+}
+
+.close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.carousel {
+  /* the shown project's width: --slide of the panel, or less when the window is too short for
+     the whole dialog (but not under 300px; then the dialog scrolls) */
+  --slide-w: min(calc(var(--slide) * 100cqw), max(calc((100dvh - var(--chrome)) * 16 / 11), 300px));
+  position: relative;
+  container-type: inline-size;
+  /* the cards out of sight at the sides mustn't widen the dialog */
+  overflow-x: clip;
+}
+
+/* The stage: every card stacked in one grid cell (so it's as tall as one card), in 3D space. A
+   card's place comes from its data-pos, set in ProjectsDialog.tsx; moving a card means changing
+   it, and the transitions below do the rest. */
+.stage {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* the cards at the sides: smaller, turned toward the middle and set back */
+  --side-scale: 0.82;
+  --side-turn: 10deg;
+  --side-depth: -100px;
+  /* where they sit: their outer edges near the panel's edges, the rest behind the shown card */
+  --side-x: calc(50cqw - var(--slide-w) * var(--side-scale) * 0.47 - 10px);
+  --far-x: calc(var(--side-x) + var(--slide-w) * 0.42);
+  position: relative;
+  display: grid;
+  padding-block: 10px 8px;
+  perspective: 1500px;
+  perspective-origin: 50% 45%;
+  /* sideways swipes are the carousel's; up and down still scroll */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+.stage[data-dragging] {
+  cursor: grabbing;
+}
+
+/* A card: out of sight on the right until it's placed. Movement, size and fade each have their own
+   timing. One out of sight turns visibility: hidden once it has faded, so it costs nothing to draw. */
+.card {
+  --x: var(--far-x);
+  --z: -220px;
+  --turn: calc(-1.6 * var(--side-turn));
+  --size: 0.68;
+  --fade: 0;
+  --dim: 0.5;
+  --lit: 0;
+  position: relative;
+  grid-area: 1 / 1;
+  justify-self: center;
+  width: var(--slide-w);
+  padding: 10px 10px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #121b56, #0a0f37);
+  box-shadow:
+    0 0 0 1px rgba(120, 150, 255, 0.22),
+    0 26px 50px -26px rgba(0, 0, 0, 0.9);
+  translate: calc(var(--x) + var(--drag, 0px)) 0 var(--z);
+  rotate: y var(--turn);
+  scale: var(--size);
+  opacity: var(--fade);
+  visibility: hidden;
+  z-index: 1;
+  transition:
+    translate 0.8s var(--ease),
+    rotate 0.8s var(--ease),
+    scale 0.75s var(--ease),
+    opacity 0.7s var(--ease),
+    visibility 0s linear 0.7s;
+}
+
+.card[data-pos="far-left"] {
+  --x: calc(-1 * var(--far-x));
+  --turn: calc(1.6 * var(--side-turn));
+}
+
+.card[data-pos="left"],
+.card[data-pos="center"],
+.card[data-pos="right"] {
+  visibility: visible;
+  transition:
+    translate 0.8s var(--ease),
+    rotate 0.8s var(--ease),
+    scale 0.75s var(--ease),
+    opacity 0.7s var(--ease),
+    visibility 0s;
+}
+
+.card[data-pos="left"],
+.card[data-pos="right"] {
+  --z: var(--side-depth);
+  --size: var(--side-scale);
+  --fade: 0.55;
+  --dim: 0.3;
+  z-index: 2;
+}
+
+.card[data-pos="left"] {
+  --x: calc(-1 * var(--side-x));
+  --turn: var(--side-turn);
+}
+
+.card[data-pos="right"] {
+  --x: var(--side-x);
+  --turn: calc(-1 * var(--side-turn));
+}
+
+.card[data-pos="center"] {
+  --x: 0px;
+  --z: 0px;
+  --turn: 0deg;
+  --size: 1;
+  --fade: 1;
+  --dim: 0;
+  --lit: 1;
+  z-index: 3;
+  cursor: auto;
+}
+
+/* placed at once: an arriving card's start out of sight, the first layout, and while a swipe drags */
+.card[data-instant],
+.stage[data-instant] .card,
+.stage[data-dragging] .card {
+  transition: none;
+}
+
+/* On the shown card: a soft glow (an outer shadow only, so it never covers the card) and a
+   cyan-to-violet edge */
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--lit);
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease);
+}
+
+.card::before {
+  box-shadow:
+    0 0 30px -4px rgba(15, 217, 238, 0.3),
+    0 22px 60px -16px rgba(138, 31, 224, 0.55);
+}
+
+.card::after {
+  z-index: 4;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #33d3fb, #8f99f9 45%, #b167f9 72%, #e040f8);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* the side cards' darkening, words and all: a brightness drop, done with opacity so it's cheap */
+.dim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: #03051a;
+  opacity: var(--dim);
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease);
+}
+
+.shot {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #0b1240;
+  box-shadow: 0 0 0 1px rgba(120, 150, 255, 0.22);
+}
+
+/* a touch closer while waiting at the side; it settles back to the whole page as it's shown */
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  scale: 1.06;
+  transition: scale 0.9s var(--ease);
+}
+
+.card[data-pos="center"] .image {
+  scale: 1;
+}
+
+/* glass: a faint diagonal reflection and a lit top edge */
+.shot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 30%, transparent 48%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 10%);
+  pointer-events: none;
+}
+
+/* a light that sweeps once across the glass as a card arrives in the middle */
+.sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.14) 50%, transparent 62%);
+  translate: -110% 0;
+  pointer-events: none;
+}
+
+.card[data-pos="center"] .sheen {
+  animation: sheen 1.4s var(--ease) 0.35s both;
+}
+
+@keyframes sheen {
+  from {
+    translate: -110% 0;
+  }
+
+  to {
+    translate: 110% 0;
+  }
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 6px 0;
+}
+
+.text {
+  min-width: 0;
+}
+
+.area {
+  margin: 0 0 2px;
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.summary {
+  margin: 2px 0 0;
+  color: #b9bbd3;
+  font-size: 14px;
+}
+
+.visit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(150, 170, 255, 0.45);
+  background: rgba(23, 10, 82, 0.6);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.visit svg {
+  width: 14px;
+  height: 14px;
+}
+
+.visit:hover {
+  border-color: rgba(210, 195, 255, 0.85);
+  background: #2a1585;
+}
+
+/* previous and next, at the sides: as tall as the shown screenshot, over the stage */
+.arrows {
+  position: absolute;
+  top: 20px; /* the stage's top padding and the card's */
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc((var(--slide-w) - 20px) * 11 / 16);
+  padding-inline: 14px;
+  pointer-events: none;
+}
+
+.arrow {
+  width: 44px;
+  height: 44px;
+  background: rgba(10, 12, 48, 0.75);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+
+.arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 26px 0;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+}
+
+.dot {
+  position: relative;
+  width: 18px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.3);
+  translate: -50% -50%;
+  transition:
+    width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s;
+}
+
+.dot:hover::before {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.dot[aria-current="true"] {
+  width: 36px;
+}
+
+.dot[aria-current="true"]::before {
+  width: 26px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* the shown project's dot, lit; it fills while the slideshow runs, timed to the next turn */
+.dot[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 26px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--cyan);
+  translate: 0 -50%;
+  transform-origin: left;
+}
+
+.dots[data-turning] .dot[aria-current="true"]::after {
+  animation: fill var(--slide-ms) linear both;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* more projects than dots fit: a segment each, a gap between areas; done ones dim, the shown one
+   lit (and filling while the slideshow runs) */
+.bar {
+  display: flex;
+  gap: 3px;
+  width: min(300px, 50cqw);
+}
+
+.bar > span {
+  position: relative;
+  flex: 1 1 0;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  transition:
+    flex-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s;
+}
+
+/* the shown project's segment is wider */
+.bar > span[data-on] {
+  flex-grow: 2.6;
+}
+
+.bar > span[data-area-start] {
+  margin-left: 5px;
+}
+
+.bar > span[data-done] {
+  background: rgba(15, 217, 238, 0.38);
+}
+
+.bar > span[data-on]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cyan);
+  transform-origin: left;
+}
+
+.bar[data-turning] > span[data-on]::after {
+  animation: fill var(--slide-ms) linear both;
+}
+
+.count {
+  min-width: 42px;
+  color: var(--muted-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pause {
+  width: 32px;
+  height: 32px;
+}
+
+.pause svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* read out by screen readers, not shown */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 560px) {
+  .dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 16px;
+  }
+
+  .panel {
+    --slide: 0.8;
+    padding: 18px 0 16px;
+  }
+
+  .stage {
+    --side-scale: 0.86;
+    --side-turn: 8deg;
+  }
+
+  .head {
+    padding: 0 16px;
+  }
+
+  .note {
+    margin-inline: 16px;
+    padding-bottom: 14px;
+    font-size: 13px;
+  }
+
+  .areas {
+    padding-inline: 16px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .arrows {
+    padding-inline: 6px;
+  }
+
+  .arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .footer {
+    gap: 10px;
+    padding-inline: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog::backdrop,
+  .card,
+  .card[data-pos],
+  .image,
+  .dim,
+  .card::before,
+  .card::after,
+  .dot,
+  .dot::before,
+  .bar > span,
+  .areaButton {
+    transition: none;
+  }
+
+  .card[data-pos="center"] .sheen {
+    animation: none;
+  }
+}

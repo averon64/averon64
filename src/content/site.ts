@@ -57,70 +57,108 @@ export const ABOUT: SectionIntroContent = {
   cta: 'Learn More',
 };
 
-export interface Project {
+/**
+ * A live product Averon contributed to. Averon worked on its core alongside the team that owns it,
+ * and didn't build it from scratch: the site, and the assistant, must never say otherwise.
+ */
+export interface LiveProject {
+  name: string;
+  /** What the product is, in its own site's terms: a few words, 40 characters or so. */
+  summary: string;
+  /** The live site, opened in a new tab. */
+  url: string;
+  /**
+   * A 16:11 screenshot of the live site's home page: public/assets/projects/sites/<image>-640 and
+   * -1080, as AVIF and WebP (see ProjectsDialog.tsx). `position` (CSS object-position) moves it in
+   * its frame if ever needed.
+   */
+  image: string;
+  position?: string;
+}
+
+/**
+ * One card: an area of work. Clicking it opens a carousel of the live products in it
+ * (ProjectsBody.tsx, ProjectsDialog.tsx).
+ */
+export interface ProjectArea {
   title: string;
+  /** Under the title. Fits the card on one line at 1250px and wider (up to about 137px of text). */
   category: string;
   /**
-   * How far along the work is, shown before the category. Cards that show a mockup must say so, so
-   * nobody takes it for a shipped product; leave it out for released work.
-   */
-  status?: 'Concept' | 'Experiment' | 'In progress';
-  /**
-   * Card art: `name` picks the files in public/assets/projects/ (see Projects.tsx); `alt` says what
+   * Card art: `name` picks the files in public/assets/projects/ (see ProjectsBody.tsx); `alt` says what
    * the picture shows, for screen readers. On desktop the card is narrower than the 16:11 art and
    * shows its middle three quarters; `position` (CSS object-position) moves that window, e.g.
    * '0% 50%' to keep the left side.
    */
-  image?: { name: string; alt: string; position?: string };
-  placeholder?: true;
+  image: { name: string; alt: string; position?: string };
+  projects: readonly LiveProject[];
 }
 
-export const PROJECTS: SectionIntroContent & { items: readonly Project[] } = {
+export const PROJECTS: SectionIntroContent & { items: readonly ProjectArea[] } = {
   eyebrow: 'My Projects',
-  lead: 'Currently',
-  accent: 'Exploring',
-  body: "Concept designs for the areas I'm building skills in. These are mockups, not shipped products.",
+  lead: 'Live',
+  accent: 'Projects',
+  body: 'Four areas of my work. Open one to see the live products where I contributed to the core development, working with the teams that own them.',
   cta: 'View All Projects',
-  // Each category line fits the card on one line at 1250px and wider (up to about 137px of text); check before lengthening.
   items: [
     {
       title: 'AI Engineering',
-      status: 'Concept',
       category: 'AI chatbot',
       image: {
         name: 'ai-engineering',
         position: '10% 50%',
         alt: 'Concept mockup of an AI assistant: a chat prompt with quick actions, next to a glowing brain hologram.',
       },
+      projects: [
+        { name: 'Zypact', summary: 'AI answer measurement for B2B SaaS', url: 'https://zypact.vercel.app', image: 'zypact' },
+        { name: 'BioReact', summary: 'AI-powered bioprocess optimization', url: 'https://www.bioreact.co', image: 'bioreact' },
+        { name: 'folk', summary: 'AI characters who text you first', url: 'https://getfolk.app', image: 'folk' },
+      ],
     },
     {
       title: 'Full-Stack Web',
-      status: 'Concept',
       category: 'Dashboard',
       image: {
         name: 'full-stack',
         position: '0% 50%',
         alt: 'Concept mockup of a developer dashboard with sidebar navigation, stat cards, an analytics chart and an activity map.',
       },
+      projects: [
+        { name: 'FanForge', summary: 'Creator-first merch marketplace', url: 'https://www.fanforgecf.com', image: 'fanforge' },
+        { name: 'Tranga Pods', summary: 'Micro-retail pods for venues', url: 'https://www.trangapods.com', image: 'tranga-pods' },
+        { name: 'The Good Batch', summary: 'Brooklyn cookie bakery', url: 'https://thegoodbatch.com', image: 'the-good-batch' },
+        { name: 'Boho Mood', summary: 'Boho fashion for women', url: 'https://boho-mood.com', image: 'boho-mood' },
+        { name: 'Porter & York', summary: 'Premium meat delivery', url: 'https://porterandyork.com', image: 'porter-york' },
+      ],
     },
     {
       title: 'Mobile Apps',
-      status: 'Concept',
       category: 'iOS/Android',
       image: {
         name: 'mobile-apps',
         alt: 'Concept mockup of three phone screens from one app: analytics, a home screen with quick access, and a profile.',
       },
+      projects: [
+        { name: 'VivoCabs', summary: 'Ride-hailing mobile apps', url: 'https://www.vivocabs.com', image: 'vivocabs' },
+        { name: 'SpotnRides', summary: 'AI-powered white-label taxi apps', url: 'https://www.spotnrides.com', image: 'spotnrides' },
+        { name: 'White Label Fox', summary: 'Marketplace and on-demand apps', url: 'https://whitelabelfox.com', image: 'whitelabelfox' },
+        { name: 'Onde', summary: 'Taxi booking software', url: 'https://onde.app', image: 'onde' },
+      ],
     },
     {
       title: 'AI Automation',
-      status: 'Concept',
       category: 'Workflows',
       image: {
         name: 'ai-automation',
         position: '90% 50%',
         alt: 'Concept mockup of an automation workflow builder linking a trigger, an AI agent and actions, next to a 3D virtual city.',
       },
+      projects: [
+        { name: 'xDial AI', summary: 'AI agent that skips the phone tree', url: 'https://xdial.ai', image: 'xdial' },
+        { name: 'Orchid', summary: 'Personal assistant in your messages', url: 'https://orchid.ai', image: 'orchid' },
+        { name: 'Ollie', summary: 'Personal AI assistant over text', url: 'https://ollie.ai', image: 'ollie' },
+        { name: 'BPS Pro-Score', summary: 'AI scoring for every pool table', url: 'https://bpspro.co', image: 'bps-pro-score' },
+      ],
     },
   ],
 };
